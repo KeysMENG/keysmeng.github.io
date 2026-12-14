@@ -12,7 +12,7 @@ extra = ['microfluidics','additive-manufacturing','nanotechnology','organ-recons
 SITE = 'https://keysmeng.github.io/portfolio/'
 SEO = {
     "index": [
-        "Hu Meng | Biomedical Research Engineer",
+        "Keys Tiger Hu Meng | Biomedical Research Engineer",
         "Research portfolio of Hu Meng, with projects and publications in droplet microfluidics, biomaterials, and cell-based tissue models."
     ],
     "profile": [
@@ -127,7 +127,7 @@ def contact_form(active):
         raise ValueError('Set formspree_id to the public ID only, not a URL, email address or secret')
     return f"""<section id="send-message" class="inner contact-section" aria-labelledby="contact-form-title">
 <h2 id="contact-form-title">Send a message</h2>
-<p>Use this form for research or collaboration enquiries. Formspree processes the details you provide to deliver your message. Please do not send sensitive information. <a href="https://formspree.io/legal/privacy-policy/">Formspree privacy policy</a>.</p>
+<p>For research or collaboration inquiries. Formspree delivers your submission. Do not include sensitive information. <a href="https://formspree.io/legal/privacy-policy/">Formspree privacy policy</a>.</p>
 <form class="contact-form" action="https://formspree.io/f/{form_id}" method="post">
 <label for="contact-name">Name <span>(optional)</span></label>
 <input type="text" id="contact-name" name="name" autocomplete="name" maxlength="100">
@@ -218,7 +218,7 @@ for k, page in data.items():
     search_title, search_description = SEO[k]
     blocks = ''.join(f'<article><h2>{escape(h)}</h2><div class="copy">{v if v.startswith("<ul>") else "<p>"+v+"</p>"}</div></article>' for h,v in page['blocks'])
     if k=='index':
-        heading='<section class="welcome-hero"><div class="welcome-card"><h1>Hu Meng</h1><p>'+lead+'</p><a class="cta" href="profile.html">Explore my research</a> <a class="wix-link" href="https://keystigerhumeng.wixsite.com/snug">Original Wix site ↗</a></div></section>'
+        heading='<section class="welcome-hero"><div class="welcome-card"><h1>Keys Tiger Hu Meng</h1><p>'+lead+'</p><a class="cta" href="profile.html">Explore my research</a> <a class="wix-link" href="https://keystigerhumeng.wixsite.com/snug">Original Wix site ↗</a></div></section>'
         work='<section class="about">'+blocks+wave()+'</section><section class="institutions inner"><h2>Selected institutions</h2><ul><li>Beijing University of Chemical Technology</li><li>National Taiwan University</li><li>The Chinese University of Hong Kong</li><li>University Hospital Leipzig</li><li>TU Dresden</li><li>University of Bern</li></ul><a href="experience.html">View training and experience</a></section>'
     else:
         heading=f'<section class="page-title inner"><h1>{title}</h1><p>{lead}</p></section>'

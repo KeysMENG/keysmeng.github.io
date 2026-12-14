@@ -1,10 +1,10 @@
 # Hu Meng research portfolio
 
-Published on GitHub Pages, with a locally editable Windows checkout in D:\GitHub\portfolio.
+Published on GitHub Pages.
 
 - Edit **content.json** for page titles, biographies, projects, and links. The text blocks support basic HTML for trusted links and lists.
 - Edit **styles.css** for the design. The existing public Wix lab image and portrait are stored under **assets/** so visitors do not depend on Wix JavaScript.
-- From PowerShell in the repository run `python build.py` (or `D:\Python310\python.exe build.py`). This generates the HTML files. Open **index.html** to preview the whole site locally.
+- From PowerShell in the repository run `python build.py`. This generates the HTML files. Open **index.html** to preview the whole site locally.
 - After reviewing, commit the source and generated files and push to the **main** branch. GitHub Pages then deploys from that branch. Do not add credentials or private files to this public repository.
 
 Wix served as the visual reference. The static site does not copy the Wix banner, contact-form backend, unpublished data, or chart code.

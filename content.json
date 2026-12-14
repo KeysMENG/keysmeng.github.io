@@ -1,7 +1,7 @@
 {
   "index": {
     "title": "Welcome",
-    "lead": "Selected research in biomaterials, microfluidics, and engineered tissues.",
+    "lead": "Research in biomaterials, droplet microfluidics, and cell-based tissue models",
     "blocks": [
       [
         "Selected research contributions",
@@ -11,19 +11,19 @@
   },
   "profile": {
     "title": "Profile",
-    "lead": "Biomedical research engineer",
+    "lead": "Biomedical research engineering",
     "blocks": [
       [
         "Research overview",
-        "I am Hu Meng, also known as Meng Hu and Keys Tiger Hu Meng. I work across biomaterials, microfluidics, and cell-based models. My research asks how materials and small-scale devices can help us recreate and study tissue environments."
+        "I am Keys Tiger Hu Meng, a biomedical research engineer. My work uses engineered materials and microscale devices to study tissue environments. Publications are indexed under Hu Meng or Meng Hu."
       ],
       [
         "Selected work",
-        "<ul><li><strong>Microfluidics:</strong> I helped set up a droplet system for cell encapsulation and later contributed to droplet-stability testing.</li><li><strong>Biomaterials:</strong> My MSc research studied mineral-based formulations and how to characterize their particles.</li><li><strong>Tissue models:</strong> I contributed cell culture and imaging to a kidney-barrier study, building on experience in tissue pathology.</li></ul>"
+        "<ul><li><strong>Microfluidics:</strong> Double-emulsion device setup for cell encapsulation and single-emulsion droplet-stability testing.</li><li><strong>Biomaterials:</strong> Hydroxyapatite formulation and materials characterization.</li><li><strong>Tissue models:</strong> Cell culture and fluorescence imaging for a glomerular barrier study.</li></ul>"
       ],
       [
         "Research interests",
-        "Organ-on-chip systems, biomaterial microenvironments, and engineered tissue models. <a href=\"organ-reconstruction.html\">Explore my research across skin, liver, kidney, bone and mucosa</a>."
+        "My interests include organ-on-chip systems and biomaterial microenvironments. <a href=\"organ-reconstruction.html\">Research by tissue and organ</a>."
       ],
       [
         "Public research profiles",
@@ -37,41 +37,41 @@
     "blocks": [
       [
         "May 2023 · University of Bern",
-        "Worked with fluorescence images in a supervised skin-tissue research placement."
+        "Reviewed fluorescence images from a dermal fibroblast study during a supervised research placement."
       ],
       [
         "2022 · TU Dresden",
-        "Helped set up and test a droplet system and contributed to research on two-photon polymerization."
+        "Supported droplet-system setup and stability testing and contributed to research on two-photon polymerization."
       ],
       [
         "2020–2021 · University Hospital Leipzig",
-        "Cultured cells and acquired fluorescence images for a kidney-barrier study. I also contributed to a separate flow pilot."
+        "Cultured glomerular endothelial cells and podocytes and acquired fluorescence images for a Transwell barrier study. Contributed separately to a flow pilot."
       ],
       [
         "2018–2020 · The Chinese University of Hong Kong",
-        "I helped set up a droplet platform for cell encapsulation. My liver research work included rodent surgery and primary hepatocyte isolation."
+        "Supported double-emulsion device setup for cell encapsulation. Conducted rodent surgical work and primary hepatocyte isolation for a separate liver research project."
       ],
       [
         "2016–2017 · Peking University Health Science Center",
-        "I led the experimental pathology core lab, prepared liver biopsy sections, and trained postgraduate researchers in histology."
+        "Led the experimental pathology core laboratory, prepared liver biopsy sections, and trained postgraduate researchers in histology."
       ],
       [
         "2014–2016 · National Taiwan University",
-        "MSc in Biomedical Engineering, with research on mineral-based biomaterials."
+        "MSc in Biomedical Engineering; research on mineral-based biomaterials."
       ],
       [
         "2014–2015 · National Taiwan University Hospital",
-        "Joined a dermatology research team studying epithelial stem cells in vivo."
+        "Contributed to a dermatology research team studying epithelial stem cells in vivo."
       ],
       [
         "2010–2014 · Beijing University of Chemical Technology",
-        "BEng in Biofunctional Materials, with research on polymer-based biomaterials."
+        "BEng in Biofunctional Materials; research on polymeric biomaterials."
       ]
     ]
   },
   "publications": {
     "title": "Research",
-    "lead": "Publications and research topics",
+    "lead": "Journal articles and conference contributions",
     "blocks": [
       [
         "Peer-reviewed articles and review",
@@ -101,11 +101,11 @@
       ],
       [
         "Research training",
-        "Placements at National Taiwan University Hospital and the University of Bern, and experimental training in biomaterials, microscopy, and microfluidics. See <a href=\"experience.html\">Training</a> for the scope of each role."
+        "Research placements at National Taiwan University Hospital and the University of Bern. <a href=\"experience.html\">Research experience</a>."
       ],
       [
         "Teaching, management and service",
-        "Histology teaching and experimental pathology lab management at Peking University Health Science Center."
+        "Histology instruction and experimental pathology laboratory management at Peking University Health Science Center."
       ],
       [
         "Technology transfer training",
@@ -113,7 +113,7 @@
       ],
       [
         "Historical animal research licences",
-        "Project-specific authorization for rodent liver research at The Chinese University of Hong Kong, 2018-2020."
+        "Project-specific authorization for rodent liver research at The Chinese University of Hong Kong (2018–2020)."
       ],
       [
         "Additional laboratory training",
@@ -125,13 +125,13 @@
       ],
       [
         "Related projects",
-        "<a href=\"profile.html#research-map\">Explore this work in the interactive research map</a>."
+        "<a href=\"profile.html#research-map\">View the research map</a>."
       ]
     ]
   },
   "expertise": {
     "title": "Expertise",
-    "lead": "Selected research skills and where I used them",
+    "lead": "Experimental methods and research skills",
     "blocks": [
       [
         "Microfluidics and device testing",
@@ -139,7 +139,7 @@
       ],
       [
         "Biomaterials and characterization",
-        "Mineral-based formulation, particle characterization, and in-vitro evaluation of polymeric biomaterials. See <a href=\"profile.html#project-hydroxyapatite-formulation\">hydroxyapatite formulation</a> and <a href=\"profile.html#project-polymeric-biomaterials-thesis\">polymeric biomaterials</a>."
+        "Mineral-based formulation, particle characterization, and in vitro evaluation of polymeric biomaterials. See <a href=\"profile.html#project-hydroxyapatite-formulation\">hydroxyapatite formulation</a> and <a href=\"profile.html#project-polymeric-biomaterials-thesis\">polymeric biomaterials</a>."
       ],
       [
         "Cell culture and tissue models",
@@ -151,7 +151,7 @@
       ],
       [
         "Preclinical research",
-        "Rodent surgical work and primary hepatocyte isolation in <a href=\"profile.html#project-rodent-liver-research-and-cell-isolation\">liver research at CUHK</a>. Training and historical authorization are listed under <a href=\"qualifications.html\">Qualifications</a>."
+        "Rodent surgical work and primary hepatocyte isolation in <a href=\"profile.html#project-rodent-liver-research-and-cell-isolation\">liver research at CUHK</a>. <a href=\"qualifications.html\">Research training and authorization</a>."
       ],
       [
         "Research outputs",
@@ -165,19 +165,19 @@
     "blocks": [
       [
         "Cell encapsulation at The Chinese University of Hong Kong",
-        "The project used double-emulsion droplets to encapsulate cells. I helped set up and test the droplet device. <a href=\"profile.html#project-cell-encapsulation-by-droplet-microfluidics\">See the cell encapsulation project</a>."
+        "Supported setup and testing of a double-emulsion device for cell encapsulation. <a href=\"profile.html#project-cell-encapsulation-by-droplet-microfluidics\">Project summary</a>."
       ],
       [
         "RayDrop droplet stability at TU Dresden",
-        "In a separate single-emulsion project, I helped prepare the RayDrop system and contributed to droplet-stability testing. <a href=\"profile.html#project-raydrop-droplet-stability\">See the RayDrop project</a>."
+        "Supported RayDrop setup and droplet-stability testing in a separate single-emulsion project. <a href=\"profile.html#project-raydrop-droplet-stability\">Project summary</a>."
       ],
       [
         "Peer-reviewed review on protein formulations",
-        "I co-first-authored <a href=\"https://doi.org/10.2147/BTT.S126725\">The role of microfluidics in protein formulations with pre-programmed functional characteristics</a>. The review synthesizes published work on how microfluidic platforms can shape protein formulation and delivery; it is separate from the device projects above."
+        "Co-first author of <a href=\"https://doi.org/10.2147/BTT.S126725\">The role of microfluidics in protein formulations with pre-programmed functional characteristics</a>, a synthesis of published studies on formulation and delivery."
       ],
       [
         "Related projects",
-        "<a href=\"profile.html#research-map\">Explore this work in the interactive research map</a>."
+        "<a href=\"profile.html#research-map\">View the research map</a>."
       ]
     ]
   },
@@ -191,11 +191,11 @@
       ],
       [
         "Scope of contribution",
-        "My 2022 work explored multi-material two-photon polymerization. See <a href=\"publications.html\">Research</a> for the distinction between conference and journal outputs."
+        "Contributed to research on multi-material two-photon polymerization. Outputs are listed under <a href=\"publications.html\">Research</a>."
       ],
       [
         "Related projects",
-        "<a href=\"profile.html#research-map\">Explore this work in the interactive research map</a>."
+        "<a href=\"profile.html#research-map\">View the research map</a>."
       ]
     ]
   },
@@ -205,15 +205,15 @@
     "blocks": [
       [
         "Mineral-based biomaterials",
-        "My MSc research focused on hydroxyapatite formulations. I later contributed materials characterization data to a related publication."
+        "Investigated hydroxyapatite formulations during my MSc and later contributed characterization data to a related journal article."
       ],
       [
         "Polymeric biomaterials",
-        "My undergraduate research included in-vitro evaluation of polymeric biomaterials."
+        "Evaluated polymeric biomaterials in vitro during my undergraduate research."
       ],
       [
         "Related projects",
-        "<a href=\"profile.html#research-map\">Explore this work in the interactive research map</a>."
+        "<a href=\"profile.html#research-map\">View the research map</a>."
       ]
     ]
   },
@@ -223,27 +223,27 @@
     "blocks": [
       [
         "Skin: fibroblast imaging and epithelial stem cells",
-        "At the University of Bern, I reviewed fluorescence images for a <a href=\"profile.html#project-dermal-fibroblast-imaging\">dermal fibroblast study</a> during a supervised placement. At National Taiwan University Hospital, I joined an <a href=\"profile.html#project-in-vivo-epithelial-stem-cell-research\">epithelial stem-cell research team</a>."
+        "Reviewed fluorescence images from a <a href=\"profile.html#project-dermal-fibroblast-imaging\">dermal fibroblast study</a> during a supervised placement at the University of Bern. Contributed to a separate <a href=\"profile.html#project-in-vivo-epithelial-stem-cell-research\">epithelial stem-cell research team</a> at National Taiwan University Hospital."
       ],
       [
         "Liver: preclinical tissue and cell research",
-        "At The Chinese University of Hong Kong, my <a href=\"profile.html#project-rodent-liver-research-and-cell-isolation\">rodent liver work</a> included surgical procedures and primary hepatocyte isolation. My earlier <a href=\"profile.html#project-pathology-core-lab\">liver biopsy histology</a> work was at Peking University."
+        "Conducted surgical work and primary hepatocyte isolation for <a href=\"profile.html#project-rodent-liver-research-and-cell-isolation\">rodent liver research</a> at The Chinese University of Hong Kong. Earlier work at Peking University focused on <a href=\"profile.html#project-pathology-core-lab\">liver biopsy histology</a>."
       ],
       [
         "Kidney: glomerular barrier and flow studies",
-        "At University Hospital Leipzig, I cultured glomerular endothelial cells and podocytes and acquired fluorescence images for a <a href=\"profile.html#project-transwell-barrier-study\">Transwell barrier study</a>. I also contributed to a separate <a href=\"profile.html#project-barrier-and-flow-pilot\">podocyte-flow pilot</a>."
+        "Cultured glomerular endothelial cells and podocytes and acquired fluorescence images for a <a href=\"profile.html#project-transwell-barrier-study\">Transwell barrier study</a> at University Hospital Leipzig. Also contributed to a separate <a href=\"profile.html#project-barrier-and-flow-pilot\">podocyte-flow pilot</a>."
       ],
       [
         "Bone: biomaterials and osteoporosis research",
-        "At National Taiwan University, I investigated <a href=\"profile.html#project-hydroxyapatite-formulation\">hydroxyapatite formulations</a> for bone-related biomaterials. I also trained in a rodent osteoporosis model as a separate part of my MSc training."
+        "Investigated <a href=\"profile.html#project-hydroxyapatite-formulation\">hydroxyapatite-based biomaterials</a> during my MSc at National Taiwan University. Completed separate training in a rodent osteoporosis model."
       ],
       [
         "Mucosa: engineered tissue",
-        "I contributed to a published <a href=\"profile.html#project-engineered-mucosal-film\">team study of a cell-laden hydrogel film</a> that models mucosal folds."
+        "Contributed to a published <a href=\"profile.html#project-engineered-mucosal-film\">team study of a cell-laden hydrogel film</a> designed to model mucosal folds."
       ],
       [
         "Research direction",
-        "These projects inform my interest in microphysiological systems, including organ-on-chip models. <a href=\"profile.html#research-map\">Explore the research map</a>."
+        "These projects inform my research interests in microphysiological systems and organ-on-chip models. <a href=\"profile.html#research-map\">Research map</a>."
       ]
     ]
   },
@@ -271,13 +271,13 @@
       ],
       [
         "Research outputs",
-        "Browse the <a href=\"publications.html\">publications and poster</a> for original sources."
+        "<a href=\"publications.html\">Journal publications and conference contributions</a>."
       ]
     ]
   },
   "contact-8": {
     "title": "Contact",
-    "lead": "Public research profiles and code",
+    "lead": "Research inquiries and professional profiles",
     "blocks": [
       [
         "Find me online",
@@ -295,7 +295,7 @@
       ],
       [
         "More topics",
-        "Return to the <a href=\"blog-1.html#reading-categories\">News reading index</a>."
+        "<a href=\"blog-1.html#reading-categories\">All reading topics</a>."
       ]
     ]
   },
@@ -305,11 +305,11 @@
     "blocks": [
       [
         "Tissue engineering and barrier models",
-        "Browse <a href=\"organ-reconstruction.html\">project summaries</a> and read the <a href=\"https://dspace.mit.edu/handle/1721.1/120544\">published mucosal-film study</a>."
+        "<a href=\"organ-reconstruction.html\">Project summaries</a> and the <a href=\"https://dspace.mit.edu/handle/1721.1/120544\">published study on engineered mucosa</a>."
       ],
       [
         "More topics",
-        "Return to the <a href=\"blog-1.html#reading-categories\">News reading index</a>."
+        "<a href=\"blog-1.html#reading-categories\">All reading topics</a>."
       ]
     ]
   },
@@ -319,11 +319,11 @@
     "blocks": [
       [
         "Hydroxyapatite formulations",
-        "Browse the <a href=\"nanotechnology.html\">research summary</a> for the biomaterials work and my contribution."
+        "<a href=\"nanotechnology.html\">Research summary: hydroxyapatite and polymeric biomaterials</a>."
       ],
       [
         "More topics",
-        "Return to the <a href=\"blog-1.html#reading-categories\">News reading index</a>."
+        "<a href=\"blog-1.html#reading-categories\">All reading topics</a>."
       ]
     ]
   },
@@ -333,11 +333,11 @@
     "blocks": [
       [
         "Conference poster and abstract records",
-        "Browse the <a href=\"additive-manufacturing.html\">research summary and original Figshare records</a>."
+        "<a href=\"additive-manufacturing.html\">Research summary and original conference records</a>."
       ],
       [
         "More topics",
-        "Return to the <a href=\"blog-1.html#reading-categories\">News reading index</a>."
+        "<a href=\"blog-1.html#reading-categories\">All reading topics</a>."
       ]
     ]
   }
