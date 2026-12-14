@@ -9,3 +9,41 @@
 
 /* Keep dark SVG cards legible in forced-colors mode; HTML controls retain system colors. */
 .map-scroll svg{forced-color-adjust:none;color-scheme:dark}.map-bar{min-width:0}.map-bar label{max-width:100%;flex-wrap:wrap}.map-bar select{max-width:100%}
+
+/* Portfolio: keep the entry point typographic, with motion reserved for feedback. */
+.site-header .brand{color:#142547;text-shadow:none;letter-spacing:-.04em;font-weight:700}
+.site-header [aria-current=page]{color:#175c73;text-decoration-thickness:2px;text-underline-offset:.43em}
+.welcome-hero{display:block;min-height:0;padding:0;background:linear-gradient(130deg,#10223f,#162d4d 68%,#144252);color:white}
+.welcome-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch;gap:clamp(1.25rem,5vw,4rem);padding-block:clamp(1.65rem,4.5vw,4rem)}
+.welcome-card{width:auto;text-align:left;background:none;padding:clamp(.4rem,3vw,2.35rem) 0;box-shadow:none;align-self:center}
+.welcome-card h1{font-size:clamp(2.55rem,5.9vw,5.9rem);line-height:.99;letter-spacing:-.065em;font-weight:660;margin:.18em 0 .27em;max-width:10ch;text-wrap:balance}
+.welcome-card p{margin:0;max-width:45ch}
+.welcome-kicker{font-size:.75rem;color:#a4e3e5;text-transform:uppercase;letter-spacing:.13em;font-weight:750}
+.welcome-lead{font-size:clamp(1.02rem,2vw,1.22rem);color:#e4eef6;line-height:1.55}
+.welcome-photo{min-height:15rem;border:1px solid #cbe9ed65;border-radius:1.05rem;background:linear-gradient(155deg,#081a3300,#0d273f55),url("assets/lab.webp") center 48%/cover no-repeat}
+.welcome-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.5rem}
+.welcome-actions a{display:inline-flex;align-items:center;min-height:44px;padding:.62rem .95rem;border:1px solid #a4e3e5;border-radius:.45rem;text-decoration:none;font-weight:650}
+.welcome-actions .cta{background:#a4e3e5;color:#142547}
+.welcome-actions .cta:hover{background:#d6f7f7}
+.welcome-actions .secondary-cta:hover{background:#254869}
+.welcome-actions a:focus-visible{outline-color:#ffe3a2}
+.about{background:#243c5a}
+.research-overview{padding-block:clamp(1.7rem,4vw,3rem)}
+.research-overview h2{font-size:clamp(1.55rem,3vw,2.2rem);line-height:1.15;margin:0 0 .8rem;letter-spacing:-.025em}
+.research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.research-grid a{display:grid;grid-template-rows:auto 1fr auto;gap:.28rem;min-width:0;padding:1rem;border:1px solid #ccd9e2;border-top:3px solid #267794;border-radius:.65rem;background:#f7fafc;text-decoration:none;color:#152744}
+.research-grid a:nth-child(2){border-top-color:#675a9d}
+.research-grid a:nth-child(3){border-top-color:#318578}
+.research-grid a:hover{background:#eef7f9;border-bottom-color:#267794}
+.research-grid span{font-size:.71rem;letter-spacing:.095em;font-weight:750;color:#385875}
+.research-grid strong{font-size:clamp(1.08rem,2vw,1.3rem);line-height:1.25}
+.research-grid small{font-size:.88rem;color:#3f536a}
+@media(max-width:670px){
+ .welcome-layout,.research-grid{grid-template-columns:1fr}
+ .welcome-card h1{max-width:14ch}
+ .welcome-photo{min-height:0;aspect-ratio:2/1}
+}
+@media(prefers-reduced-motion:no-preference){
+ .research-grid a,.welcome-actions a{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+ .research-grid a:hover{transform:translateY(-3px)}
+}

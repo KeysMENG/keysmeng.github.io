@@ -184,7 +184,7 @@ def research_map(active):
         slug = 'project-' + re.sub(r'[^a-z0-9]+','-',item['project'].lower()).strip('-')
         slug = item.get('anchor',slug)
         assert re.fullmatch(r'project-[a-z0-9-]+',slug), slug
-        attr = f' id="{slug}" data-map-card="{n}"' if n is not None else ""
+        attr = f' id="{slug}" data-map-card="{n}" tabindex="-1"' if n is not None else ""
         setting = ''
         if n is not None:
             setting = f'<p class="map-setting"><strong>Unit:</strong> {escape(item["unit"])} <strong>Role:</strong> {escape(item["role"])}</p>'
@@ -200,17 +200,17 @@ def research_map(active):
         additional += f'<details class="map-extra"><summary>{heading}</summary><div class="map-cards">{section_cards}</div></details>'
     return f"""<section class="research-map inner" id="research-map" data-research-map aria-labelledby="map-title">
 <h2 id="map-title">Research and skills map</h2>
-<p>Select a node to trace a research path, or open a project below for selected methods and evidence. The connecting lines show research relationships.</p><p><a href="expertise.html">Research skills by area</a> &middot; <a href="#map-projects">Project and publication details</a> · <a href="#map-background">Training and credentials</a></p>
+<p>Trace how institutions, projects, and methods connect. Lines show relationships, not the magnitude or strength of a contribution.</p><p><a href="expertise.html">Research skills by area</a> &middot; <a href="#map-projects">Project and publication details</a> · <a href="#map-background">Training and credentials</a></p>
 <div class="map-frame" data-map-ui hidden>
 <div class="map-bar"><label>Research area <select data-map-filter><option value="">All areas</option></select></label><label>Contribution <select data-map-project><option value="">All contributions</option></select></label><label>Evidence <select data-map-evidence><option value="">All evidence types</option></select></label><button type="button" data-map-clear>Clear selection</button><span data-map-summary role="status"></span></div>
-<div class="map-views" role="group" aria-label="Map view"><button type="button" data-map-view="diagram" aria-controls="map-flow">Flow diagram</button><button type="button" data-map-view="paths" aria-controls="map-paths">Project paths</button> <a href="#map-card-results">Read the matching evidence</a></div>
-<p class="map-note" data-map-focus></p>
+<div class="map-views" role="group" aria-label="Map view"><button type="button" data-map-view="diagram" aria-controls="map-flow">Flow diagram</button><button type="button" data-map-view="paths" aria-controls="map-paths">Project paths</button> <a data-map-results-link href="#map-card-results">View matching project details</a></div>
+<p class="map-note" data-map-focus></p><p class="map-empty" data-map-empty hidden>No contributions match these filters. Change an area or evidence type, or select Clear selection.</p>
 <div id="map-flow" data-map-diagram><p class="map-note">Scroll across the five layers. Every node can be selected.</p><div class="map-scroll" tabindex="0" aria-label="Scrollable five-layer research diagram"><div class="map-plot" role="group" aria-label="Institution, department, project or publication, method families and research area"><svg aria-hidden="true" preserveAspectRatio="none"></svg><div class="map-labels" translate="no"></div></div></div></div>
 <div id="map-paths" class="map-paths" data-map-paths aria-label="Research contribution paths"></div></div>
 <h3 id="map-projects" class="map-section-title">Project and publication details</h3>
 <div class="map-cards" id="map-card-results" tabindex="-1" data-map-notes>{cards}</div>
 <section class="map-background" id="map-background" aria-labelledby="map-background-title"><h3 id="map-background-title" class="map-section-title">Training and credentials</h3><p>Selected training and historical authorization are listed separately from project work. <a href="qualifications.html">View qualifications</a>.</p>{additional}</section>
-<script type="application/json">{payload}</script><script src="research-map.js?v=13" defer></script></section>"""
+<script type="application/json">{payload}</script><script src="research-map.js?v=14" defer></script></section>"""
 
 for k, page in data.items():
     title = escape('Hu Meng' if k == 'profile' else page['title'])
@@ -218,7 +218,7 @@ for k, page in data.items():
     search_title, search_description = SEO[k]
     blocks = ''.join(f'<article><h2>{escape(h)}</h2><div class="copy">{v if v.startswith("<ul>") else "<p>"+v+"</p>"}</div></article>' for h,v in page['blocks'])
     if k=='index':
-        heading='<section class="welcome-hero"><div class="welcome-card"><h1>Keys Tiger Hu Meng</h1><p>'+lead+'</p><a class="cta" href="profile.html">Explore my research</a> <a class="wix-link" href="https://keystigerhumeng.wixsite.com/snug">Original Wix site ↗</a></div></section>'
+        heading='''<section class="welcome-hero"><div class="inner welcome-layout"><div class="welcome-card"><p class="welcome-kicker">Biomedical research engineering</p><h1>Keys Tiger Hu Meng</h1><p class="welcome-lead">'''+lead+'''</p><div class="welcome-actions"><a class="cta" href="profile.html#research-map">Explore the research map</a><a class="secondary-cta" href="publications.html">Publications</a></div></div><div class="welcome-photo" aria-hidden="true"></div></div></section><section class="inner research-overview" aria-labelledby="research-overview-title"><h2 id="research-overview-title">Research areas</h2><div class="research-grid"><a href="microfluidics.html"><span>01 / MICROFLUIDICS</span><strong>Droplet microfluidics</strong><small>Cell encapsulation and droplet stability</small></a><a href="nanotechnology.html"><span>02 / BIOMATERIALS</span><strong>Materials characterization</strong><small>Hydroxyapatite and polymeric biomaterials</small></a><a href="organ-reconstruction.html"><span>03 / TISSUE MODELS</span><strong>Research by tissue and organ</strong><small>Skin, liver, kidney glomerulus, bone, and mucosa</small></a></div></section>'''
         work='<section class="about">'+blocks+wave()+'</section><section class="institutions inner"><h2>Selected institutions</h2><ul><li>Beijing University of Chemical Technology</li><li>National Taiwan University</li><li>The Chinese University of Hong Kong</li><li>University Hospital Leipzig</li><li>TU Dresden</li><li>University of Bern</li></ul><a href="experience.html">View training and experience</a></section>'
     else:
         heading=f'<section class="page-title inner"><h1>{title}</h1><p>{lead}</p></section>'
@@ -226,7 +226,7 @@ for k, page in data.items():
         work=f'<section class="inner page-blocks {"with-portrait" if portrait else ""}">{portrait}<div>{blocks}</div></section>'
     contact_markup=contact_form(k)
     contact_style='<link rel="stylesheet" href="contact-form.css?v=1">' if contact_markup else ''
-    map_style='<link rel="stylesheet" href="research-map.css?v=6">\n' if k=='profile' else ''
+    map_style='<link rel="stylesheet" href="research-map.css?v=7">\n' if k=='profile' else ''
     doc=f"""<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8">
@@ -236,15 +236,15 @@ for k, page in data.items():
 <link rel="canonical" href="{canonical_url(k)}">
 <title>{escape(search_title)}</title>
 {profile_schema(k)}
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 {contact_style}{map_style}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="inner header-inner">
-<a href="index.html" class="brand">(Keys tiger) Hu MENG</a>
+<a href="index.html" class="brand">Keys Tiger Hu Meng</a>
 <nav aria-label="Portfolio">{links(k)}</nav>
 </div></header>
 <main id="main">{heading}{work}{contact_markup}{reading_index(k)}{research_map(k)}</main>
-<footer class="footer"><div class="inner"><strong>(Keys tiger) Hu MENG</strong><span>Researcher</span><a href="contact-8.html">Contact</a><a href="https://keystigerhumeng.wixsite.com/snug">Original Wix site ↗</a><a href="https://orcid.org/0000-0001-8370-3411">ORCID</a></div></footer>
+<footer class="footer"><div class="inner"><strong>Keys Tiger Hu Meng</strong><span>Researcher</span><a href="contact-8.html">Contact</a><a href="https://keystigerhumeng.wixsite.com/snug">Original Wix site ↗</a><a href="https://orcid.org/0000-0001-8370-3411">ORCID</a></div></footer>
 </body></html>
 """
     (root/(k+'.html')).write_text(doc,encoding='utf-8',newline='\n')

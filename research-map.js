@@ -15,6 +15,8 @@
   ];
   const projectLayer = cols.findIndex(([,key]) => key==='project');
   const areas = [...new Set(records.map(r => r.area))];
+  const matchesFacets = r => (!area.value || r.area === area.value) &&
+    (!evidence.value || r.evidence === evidence.value);
   const colors = ['#75c9ee','#f2ae70','#77dcca','#d1a4ed','#f0d778','#94a9ff','#f0a4b4'];
   const nodes = cols.map(() => new Map()), edges = new Map();
   const H = 56, STEP = 66, Y = 74, BOX = 238, GAP = 32, W = 14 + cols.length*(BOX+GAP) - GAP + 14;
@@ -53,13 +55,11 @@
   function selectNode(c,title) {
     const current = selected && selected.c===c && selected.title===title;
     selected = current ? null : {c,title};
-    if(!current){
-      // Preserve filters that still have at least one matching connection.
-      const ids = [...nodes[c].get(title).ids];
-      if(!ids.some(i=>records[i].area===area.value)) area.value='';
-      if(!ids.some(i=>(!area.value||records[i].area===area.value)&&records[i].evidence===evidence.value)) evidence.value='';
-    }
     render();
+  }
+  function colorFor(ids) {
+    const groups = new Set([...ids].map(i => records[i].area));
+    return groups.size === 1 ? colors[areas.indexOf([...groups][0])] : '#a1b3cb';
   }
   cols.forEach(([title],c)=>{
     const heading=make('div','map-column-title',title);
@@ -75,7 +75,7 @@
       b.dataset.layer=String(c);
       b.style.left=pct(x(c));b.style.width=pct(BOX);b.style.top=(n.cy-H/2)+'px';
       b.style.height=H+'px';
-      b.style.setProperty('--edge-color',c===0?'#9cabc1':colors[areas.indexOf(records[[...n.ids][0]].area)]);
+      b.style.setProperty('--edge-color', colorFor(n.ids));
       b.append(make('span','map-label-text',n.title));
       b.addEventListener('click',()=>selectNode(c,n.title));
       n.button=b;
@@ -89,7 +89,6 @@
       const start=x(c)+BOX,end=x(c+1),mid=(start+end)/2;
       const path=document.createElementNS(ns,'path');
       path.setAttribute('d','M'+start+' '+a.cy+' C'+mid+' '+a.cy+','+mid+' '+b.cy+','+end+' '+b.cy);
-      path.setAttribute('stroke',colors[areas.indexOf(records[i].area)]);
       path.setAttribute('class','map-band');
       svg.append(path); edges.set(key,{path,ids:new Set()});
     }
@@ -105,22 +104,40 @@
     });
     list.append(make('dt','','Evidence'),make('dd','',r.evidence));
     const link=make('a','','Read role, methods and evidence');
-    link.href='#map-card-results';
-    link.addEventListener('click',()=>{if(!selected||selected.c!==projectLayer||selected.title!==r.project)selectNode(projectLayer,r.project)});
+    const card = cardResults[i];
+    link.href='#'+card.id;
+    link.addEventListener('click',()=>{
+      if(!selected||selected.c!==projectLayer||selected.title!==r.project)selectNode(projectLayer,r.project);
+      card.querySelector('details').open=true;
+      card.focus({preventScroll:true});
+    });
     entry.append(list,link);pathView.append(entry);return entry;
   });
   function render(){
-    const ids = new Set(records.flatMap((r,i)=>(!area.value||area.value===r.area)&&(!evidence.value||evidence.value===r.evidence)&&(!selected||nodes[selected.c].get(selected.title).ids.has(i))?[i]:[]));
-    const intersects = a => [...a].some(i=>ids.has(i));
-    edges.forEach(e=>e.path.classList.toggle('muted',!intersects(e.ids)));
+    const faceted = new Set(records.flatMap((r,i)=>matchesFacets(r)?[i]:[]));
+    const ids = new Set([...faceted].filter(i=>!selected||nodes[selected.c].get(selected.title).ids.has(i)));
+    const intersects = (a,b) => [...a].some(i=>b.has(i));
+    const narrowed = !!(selected || area.value || evidence.value);
+    edges.forEach(e=>{
+      const active = [...e.ids].filter(i=>ids.has(i));
+      e.path.classList.toggle('muted', !active.length);
+      e.path.classList.toggle('is-highlighted', narrowed && !!active.length);
+      e.path.setAttribute('stroke',colorFor(active.length ? active : e.ids));
+    });
     nodes.forEach((column,c)=>column.forEach(n=>{
-      n.button.classList.toggle('muted',!intersects(n.ids));
+      const match = intersects(n.ids,ids);
+      n.button.classList.toggle('muted',!match);
+      n.button.classList.toggle('is-highlighted',narrowed && match);
+      n.button.disabled = !intersects(n.ids,faceted);
       n.button.setAttribute('aria-pressed',String(selected?.c===c&&selected.title===n.title));
     }));
     cardResults.forEach((card,i)=>card.hidden=!ids.has(i));
     pathCards.forEach((card,i)=>{card.hidden=!ids.has(i);if(ids.size===1&&ids.has(i))card.open=true;});
+    [...project.options].slice(1).forEach(o=>{o.disabled=!faceted.has(Number(o.value));});
+    $('[data-map-empty]').hidden=ids.size!==0;
+    $('[data-map-results-link]').hidden=ids.size===0;
     project.value=selected?.c===projectLayer?String(records.findIndex(r=>r.project===selected.title)):'';
-    summary.textContent=ids.size+' of '+records.length+' contributions shown'+(selected?': '+selected.title:'.');
+    summary.textContent=ids.size+' of '+records.length+' contributions'+(selected?' · '+selected.title:'');
     focus.textContent=selected?'Selected '+cols[selected.c][0].toLowerCase()+': '+selected.title+'.':'Select any node to highlight its connected paths.';
     clear.disabled=!area.value&&!evidence.value&&!selected;
   }
@@ -133,7 +150,10 @@
     const i=project.value;
     if(i===''){selected=null;render();}else selectNode(projectLayer,records[Number(i)].project);
   });
-  [area,evidence].forEach(el=>el.addEventListener('change',()=>{selected=null;render();}));
+  [area,evidence].forEach(el=>el.addEventListener('change',()=>{
+    if(selected && ![...nodes[selected.c].get(selected.title).ids].some(i=>matchesFacets(records[i])))selected=null;
+    render();
+  }));
   clear.addEventListener('click',()=>{area.value='';evidence.value='';selected=null;render();});
   setView(matchMedia('(max-width: 700px)').matches?'paths':'diagram');
   $('[data-map-ui]').hidden=false;

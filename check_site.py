@@ -59,7 +59,8 @@ assert {e['section'] for e in projects}=={'research','training','authorization'}
 assert profile.count('data-map-card=')==len(research)
 payload=profile.split('<script type="application/json">',1)[1].split('</script>',1)[0]
 graph=json.loads(payload)
-assert len(graph)==len(research) and {e['project'] for e in graph}=={e['project'] for e in research}
+assert graph == research  # Map indices and static cards must share the same source order.
+assert "data-map-empty hidden" in profile and "data-map-results-link" in profile
 assert 'Research methods across projects' not in profile
 assert 'Laboratory animal techniques' not in profile
 assert profile.count('class="map-card-detail"')==len(projects)

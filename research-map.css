@@ -32,3 +32,25 @@
 @media(max-width:700px){.map-paths{grid-template-columns:1fr}.map-scroll{max-height:460px}}
 .map-card-detail{margin:.4rem 0 0}.map-card-detail summary{cursor:pointer;color:#344b73;font-size:.9rem;font-weight:650}.map-card-detail[open] summary{margin-bottom:.5rem}
 .map-card[id]{scroll-margin-top:1rem}.map-card:target{outline:2px solid #345d7c;outline-offset:4px;border-radius:4px}
+
+/* Distinguish compatible nodes and show deliberate, optional path feedback. */
+.map-frame{background:#112039;border:1px solid #344b66}
+.map-bar label{display:grid;gap:.16rem;flex:1 1 12rem;min-width:0}
+.map-bar select{width:100%;min-height:44px;color-scheme:dark}
+.map-bar button,.map-views button{min-height:44px}
+[data-map-summary]{width:100%;color:#b1e3ea;font-size:.9rem;font-variant-numeric:tabular-nums}
+.map-scroll{border:1px solid #526883;border-radius:.45rem;background:repeating-linear-gradient(0deg,#122238 0,#122238 32px,#1a2b43 33px,#122238 34px);margin-top:.6rem}
+.map-views{row-gap:.45rem}
+.map-labels .map-node:disabled{cursor:default;border-color:#526078;background:#1c2738;color:#c5d1e4}
+.map-labels .map-node:disabled:hover{outline:none}
+.map-labels .map-node.is-highlighted{background:#284768}
+.map-scroll .map-band.is-highlighted{opacity:.93}
+.map-scroll .map-band.muted{opacity:.06}
+.map-empty{padding:.6rem .8rem;border-radius:.35rem;border:1px solid #a8b6ce;color:#f0f6ff}
+[data-map-results-link][hidden]{display:none}
+.map-path[open]{border-color:#9dccdf}
+.map-card:focus-visible{outline:2px solid #345d7c;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+ .map-band,.map-labels .map-node,.map-views button{transition:opacity .22s ease,background-color .22s ease,stroke .22s ease}
+}
+@media(max-width:440px){.map-frame{padding:.7rem}.map-bar{gap:.5rem}.map-path-list{grid-template-columns:1fr;gap:.15rem}.map-path-list dd{margin-bottom:.36rem}}
