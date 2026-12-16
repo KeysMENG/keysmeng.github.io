@@ -1,0 +1,22 @@
+body.locked{margin:0;min-height:100vh;min-height:100svh;background:#f3f5fa;color:#182153;display:grid;place-items:center;font:16px/1.55 "Avenir Next","Segoe UI",Arial,sans-serif}
+.gate,.gate *{box-sizing:border-box}
+.gate{width:min(428px,calc(100% - 32px));margin:30px 0;background:white;border:1px solid #dfe4f0;padding:40px 38px 20px;border-radius:16px;box-shadow:0 14px 44px -28px #13225942}
+.gate-icon{display:grid;place-items:center;width:56px;height:56px;background:#eef1fa;color:#293a79;border-radius:50%;margin-bottom:20px}
+.gate h1{font-size:clamp(1.65rem,5vw,2rem);letter-spacing:-.037em;margin:0;line-height:1.22}
+#gate-guide{margin:10px 0 26px;color:#526085;font-size:1rem}
+.gate label{font-size:.94rem;font-weight:600}
+.pass-wrap{display:flex;align-items:center;gap:5px;margin-top:7px;border:1px solid #9faaca;border-radius:7px;background:#fff}
+.pass-wrap:focus-within{border-color:#334c9e;box-shadow:0 0 0 3px #c8d5ff}
+#pass{font:inherit;width:100%;min-width:0;color:#121944;padding:11px 0 11px 13px;border:0;outline:none;background:none}
+.gate button,#portfolio-lock{font:600 .94rem/1.25 "Segoe UI",Arial,sans-serif;cursor:pointer}
+#reveal{background:none;border:0;padding:12px;color:#324680}
+#reveal:hover{text-decoration:underline}
+#open,#portfolio-lock{color:white;background:#182153;border:1px solid #182153;border-radius:7px;transition:background-color .15s}
+#open{width:100%;padding:14px 16px;margin-top:18px;font-size:1rem}
+#open:hover,#portfolio-lock:hover{background:#324680}
+.gate button:focus-visible,#portfolio-lock:focus-visible{outline:3px solid #3155c9;outline-offset:3px}
+#open:disabled{opacity:.62;cursor:wait}
+#gate-message{min-height:1.6em;font-size:.9rem;color:#9c2339;margin:12px 0 0}
+#portfolio-lock{padding:9px 15px;margin-left:auto;white-space:nowrap}
+.site-header .protected-top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+@media(max-width:480px){.gate{padding:30px 23px 14px}.protected-top .brand{font-size:1.05rem}#portfolio-lock{font-size:.85rem;padding:8px 11px}}

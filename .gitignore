@@ -1,0 +1,6 @@
+/Wix-archive/
+/Editable-source/
+*.dpapi
+*.env
+.env
+/credentials/
