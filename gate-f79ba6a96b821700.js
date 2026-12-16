@@ -4,11 +4,109 @@
   const payloadUrl = new URL('portfolio-9a4cbb2aeae94fd2.bin', base);
   const $ = id => document.getElementById(id);
   const form = $('unlock'), pass = $('pass'), toggle = $('reveal'), submit = $('open'), message = $('gate-message');
+  // History changes from nested aliases must not rebase the restored sign-in artwork.
+  for (const el of document.querySelectorAll('link[href], .locked img[src], .locked source[srcset]')) {
+    const attr = el.matches('link') ? 'href' : el.matches('img') ? 'src' : 'srcset';
+    const file = el.getAttribute(attr);
+    if (file.startsWith('../')) el.setAttribute(attr, new URL(file,location.href).href);
+  }
   const locked = document.body.cloneNode(true);
   const label = document.title;
   let opened = null, displayed = null;
-  const say = text => { message.textContent = text; };
-  const hide = () => { pass.type = 'password'; toggle.textContent = 'Show'; toggle.setAttribute('aria-label','Show password'); };
+  const strings = {
+    en: {
+      title:'Hu Meng · Private portfolio', brand:'Private portfolio',
+      guide:'Enter your password to access the portfolio.', password:'Password',
+      reveal:'Show password', hide:'Hide password', open:'Unlock portfolio', busy:'Unlocking…',
+      shield:'AES-256 encrypted', motion:'Motion', move:'Background motion',
+      play:'Resume motion', pause:'Pause motion', languages:'Language',
+      required:'Enter your password to continue.',
+      invalid:'Unable to unlock. Check your password and try again.',
+      unavailable:'Unable to load the portfolio. Please reload and try again.',
+      secure:'Open this portfolio at its secure HTTPS address.'
+    },
+    zh: {
+      title:'Hu Meng · 私人作品集', brand:'私人作品集',
+      guide:'请输入密码，访问我的作品集。', password:'密码',
+      reveal:'显示密码', hide:'隐藏密码', open:'解锁作品集', busy:'正在解锁…',
+      shield:'AES-256 加密', motion:'动效', move:'背景动效',
+      play:'开启动效', pause:'暂停动效', languages:'语言',
+      required:'请输入密码。',
+      invalid:'无法解锁，请检查密码后重试。',
+      unavailable:'作品集加载失败，请刷新页面后重试。',
+      secure:'请使用安全的 HTTPS 网址访问作品集。'
+    }
+  };
+  let language = 'en', feedback = '', busy = false;
+  const words = () => strings[language];
+  const say = key => {
+    feedback = key;
+    message.textContent = words()[key] || '';
+  };
+  const updateEye = () => {
+    toggle.title = pass.type === 'text' ? words().hide : words().reveal;
+    toggle.setAttribute('aria-label',toggle.title);
+  };
+  const hide = () => { pass.type = 'password'; updateEye(); };
+  const english = $('lang-en'), chinese = $('lang-zh'), motion = $('motion');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const setMotion = active => {
+    if (!motion.isConnected) return;
+    document.body.classList.toggle('playing',active);
+    motion.setAttribute('aria-pressed',String(active));
+    motion.title = active ? words().pause : words().play;
+  };
+  const setLanguage = next => {
+    language = next;
+    const text = words();
+    document.documentElement.lang = next === 'zh' ? 'zh-Hans' : 'en';
+    document.title = text.title;
+    english.setAttribute('aria-pressed',String(next === 'en'));
+    chinese.setAttribute('aria-pressed',String(next === 'zh'));
+    english.parentElement.setAttribute('aria-label',text.languages);
+    $('brand-name').textContent = text.brand;
+    $('gate-guide').textContent = text.guide;
+    $('password-label').textContent = text.password;
+    pass.placeholder = text.password;
+    $('action-text').textContent = busy ? text.busy : text.open;
+    $('assurance-text').textContent = text.shield;
+    $('motion-name').textContent = text.motion;
+    motion.setAttribute('aria-label',text.move);
+    motion.title = motion.getAttribute('aria-pressed') === 'true' ? text.pause : text.play;
+    updateEye();
+    say(feedback);
+  };
+  english.addEventListener('click', () => setLanguage('en'));
+  chinese.addEventListener('click', () => setLanguage('zh'));
+  motion.addEventListener('click', () => setMotion(motion.getAttribute('aria-pressed') !== 'true'));
+  reduced.addEventListener('change', e => setMotion(!e.matches));
+
+  // Only the independent particles move. Keep the art and text stationary.
+  const phone = window.matchMedia('(max-aspect-ratio:9/10)');
+  const field = $('motes');
+  function arrangeMotes() {
+    if (!field.isConnected) return;
+    const particles = document.createDocumentFragment();
+    const narrow = phone.matches;
+    const range = (low,high) => low + Math.random() * (high-low);
+    for(let i=0; i<(narrow ? 30 : 68); i++) {
+      const dot = document.createElement('i');
+      const x = narrow ? range(3,97) : range(34,99);
+      const y = narrow ? range(12,50) : range(5,100);
+      dot.style.setProperty('--x', x+'%');
+      dot.style.setProperty('--y', y+'%');
+      dot.style.setProperty('--diameter', range(.9,2.45)+'px');
+      dot.style.setProperty('--luma', x>51 || narrow ? range(.3,.87) : .22);
+      dot.style.setProperty('--period', range(6,14)+'s');
+      dot.style.setProperty('--drift', range(-17,24)+'px');
+      dot.style.setProperty('--phase', range(-15,0)+'s');
+      particles.appendChild(dot);
+    }
+    field.replaceChildren(particles);
+  }
+  phone.addEventListener('change',arrangeMotes);
+  arrangeMotes();
+  setMotion(!reduced.matches);
   const close = () => {
     opened = null;
     displayed = null;
@@ -112,8 +210,7 @@
   toggle.addEventListener('click', () => {
     if (pass.type === 'password') {
       pass.type = 'text';
-      toggle.textContent = 'Hide';
-      toggle.setAttribute('aria-label','Hide password');
+      updateEye();
     } else hide();
     pass.focus();
   });
@@ -141,10 +238,17 @@
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (submit.disabled || !pass.value) return;
+    if (submit.disabled) return;
+    if (!pass.value) {
+      say('required');
+      pass.setAttribute('aria-invalid','true');
+      pass.focus();
+      return;
+    }
+    busy = true;
     submit.disabled = true;
     toggle.disabled = true;
-    submit.textContent = 'Unlocking…';
+    $('action-text').textContent = words().busy;
     hide();
     say('');
     let secret = pass.value;
@@ -159,6 +263,8 @@
       const content = await unlock(binary,secret);
       secret = '';
       opened = content;
+      document.documentElement.lang = 'en';
+      field.replaceChildren();
       const style = document.createElement('style');
       style.id = 'protected-styles';
       style.textContent = opened.style;
@@ -168,17 +274,18 @@
       if (opened) { close(); return; }
       pass.disabled = false;
       pass.setAttribute('aria-invalid', 'true');
-      say(loading ? 'Unable to load the portfolio. Please reload and try again.' : 'Unable to unlock. Check your password and try again.');
+      say(loading ? 'unavailable' : 'invalid');
       pass.focus();
     } finally {
       secret = '';
-      submit.textContent = 'Unlock portfolio';
+      busy = false;
+      if (submit.isConnected) $('action-text').textContent = words().open;
       submit.disabled = false;
       toggle.disabled = false;
     }
   });
   if (!window.isSecureContext || !globalThis.crypto?.subtle || location.protocol === 'file:') {
-    say('Open this portfolio at its secure HTTPS address.');
+    say('secure');
     return;
   }
   say('');
