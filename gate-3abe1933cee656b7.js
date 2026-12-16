@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const base = new URL('./', document.currentScript.src);
-  const payloadUrl = new URL('portfolio-fcdca7e8f6462550.bin', base);
+  const payloadUrl = new URL('portfolio-c1d362612509326d.bin', base);
   const $ = id => document.getElementById(id);
   const form = $('unlock'), pass = $('pass'), toggle = $('reveal'), submit = $('open'), message = $('gate-message');
   // History changes from nested aliases must not rebase the restored sign-in artwork.
@@ -17,7 +17,7 @@
     en: {
       lock:'Lock', lockTitle:'Lock portfolio', music:'Music', listen:'Play music', silence:'Pause music', next:'Next track', failed:'Audio unavailable. Try the next track.',
       tracks:['Afterglow · Piano','Chamber Waltz · Classical','Ignition · Electronic'],
-      title:'Hu Meng · Private portfolio', brand:'Private portfolio',
+      brand:'Private portfolio',
       guide:'Enter your password to access the portfolio.', password:'Password',
       reveal:'Show password', hide:'Hide password', open:'Unlock portfolio', busy:'Unlocking…',
       shield:'AES-256 encrypted', motion:'Motion', move:'Background motion',
@@ -28,7 +28,7 @@
       secure:'Open this portfolio at its secure HTTPS address.'
     },
     de: {
-      title:'Hu Meng · Privates Portfolio', brand:'Privates Portfolio',
+      brand:'Privates Portfolio',
       guide:'Bitte geben Sie Ihr Passwort ein.', password:'Passwort',
       reveal:'Passwort anzeigen', hide:'Passwort ausblenden', open:'Portfolio öffnen', busy:'Wird geöffnet…',
       shield:'AES-256-verschlüsselt', motion:'Animation', move:'Hintergrundanimation',
@@ -41,7 +41,7 @@
       tracks:['Nachglühen · Klavier','Kammerwalzer · Klassik','Zündfunke · Elektronik']
     },
     fr: {
-      title:'Hu Meng · Portfolio privé', brand:'Portfolio privé',
+      brand:'Portfolio privé',
       guide:'Saisissez votre mot de passe.', password:'Mot de passe',
       reveal:'Afficher le mot de passe', hide:'Masquer le mot de passe', open:'Ouvrir le portfolio', busy:'Ouverture…',
       shield:'Chiffrement AES-256', motion:'Animation', move:'Animation de fond',
@@ -54,8 +54,8 @@
       tracks:['Rémanence · Piano','Valse de chambre · Classique','Étincelle · Électronique']
     },
     es: {
-      title:'Hu Meng · Portafolio privado', brand:'Portafolio privado',
-      guide:'Introduzca su contraseña para acceder.', password:'Contraseña',
+      brand:'Portafolio privado',
+      guide:'Introduzca su contraseña.', password:'Contraseña',
       reveal:'Mostrar contraseña', hide:'Ocultar contraseña', open:'Abrir portafolio', busy:'Abriendo…',
       shield:'Cifrado AES-256', motion:'Animación', move:'Animación de fondo',
       play:'Reanudar la animación', pause:'Pausar la animación', languages:'Idioma',
@@ -69,7 +69,7 @@
     zh: {
       lock:'锁定', lockTitle:'锁定作品集', music:'音乐', listen:'播放音乐', silence:'暂停音乐', next:'下一首', failed:'音频不可用，请尝试下一首。',
       tracks:['余晖 · 钢琴','室内圆舞曲 · 古典','启程 · 电子'],
-      title:'Hu Meng · 私人作品集', brand:'私人作品集',
+      brand:'私人作品集',
       guide:'请输入密码，访问我的作品集。', password:'密码',
       reveal:'显示密码', hide:'隐藏密码', open:'解锁作品集', busy:'正在解锁…',
       shield:'AES-256 加密', motion:'动效', move:'背景动效',
@@ -97,44 +97,76 @@
   let muted = history.state?.quiet === true;
   const preferences = () => ({lang:language,quiet:muted});
   const remember = () => history.replaceState(preferences(),'',location.href);
+  // Keep a single, gesture-authorized media element alive through unlock and navigation.
   const player = new Audio();
-  player.volume = .24;
-  player.preload = 'none';
-  const tracks = ['afterglow','waltz','ignition'];
-  let track = -1, queue = [], pending = false, waiting = false, error = false, attempt = 0;
+  const tracks = ["music/afterglow-d305cb7117fe.mp3","music/waltz-5d6cbf6802d0.mp3","music/ignition-5c3e79f31def.mp3"];
+  player.volume = .29;
+  player.preload = muted ? 'none' : 'auto';
+  const cache = new Map(), inflight = new Map();
+  let track = -1, queue = [], pending = false, waiting = false, error = false;
+  let attempt = 0, switching = false, offline = false, advancing = 0;
   function drawPlayer() {
     const text = words();
-    const playing = !player.paused && !player.ended;
-    const description = error ? text.failed : playing ? text.silence : text.listen;
-    musicButton.dataset.playing = String(playing);
+    const playing = !player.paused && !player.ended && !error;
+    const busy = (pending || (playing && player.readyState < 3)) && !muted;
+    const description = error ? text.failed : (playing || pending) ? text.silence : text.listen;
+    musicButton.dataset.playing = String(playing || pending);
+    musicButton.setAttribute('aria-busy', String(busy));
     musicButton.title = description+' · '+text.tracks[track];
     musicButton.setAttribute('aria-label',musicButton.title);
     $('music-label').textContent = text.music;
     skipButton.title = text.next;
     skipButton.setAttribute('aria-label',text.next);
+    skipButton.setAttribute('aria-busy',String(switching));
   }
+  function fillQueue() {
+    if (queue.length) return;
+    do {
+      queue = tracks.map((_,i)=>i);
+      for (let i=queue.length-1; i>0; i--) {
+        const j = Math.floor(Math.random()*(i+1));
+        [queue[j],queue[i]] = [queue[i],queue[j]];
+      }
+    } while (queue[0] === track);
+  }
+  const trackUrl = n => new URL(tracks[n],base).href;
   function selectTrack() {
-    if (!queue.length) {
-      do {
-        queue = tracks.map((_,i)=>i);
-        for (let i=queue.length-1; i>0; i--) {
-          const j = Math.floor(Math.random()*(i+1));
-          [queue[j],queue[i]] = [queue[i],queue[j]];
+    fillQueue();
+    track=queue.shift();
+    error=false;
+    player.src=cache.get(track)||trackUrl(track);
+    fillQueue();
+  }
+  // The first track streams. Preload the next complete recording once, then reuse
+  // its bytes for that visit. Only the three public tracks are eligible.
+  function prepareNext() {
+    const id = queue[0];
+    if (offline || muted || cache.has(id) || inflight.has(id)) return;
+    const ctrl = new AbortController();
+    const limit = setTimeout(()=>ctrl.abort(),30000);
+    const ready=fetch(trackUrl(id),{signal:ctrl.signal,credentials:'omit',redirect:'error',priority:'low'})
+      .then(async res=>{
+        if(res.status!==200) return;
+        const bytes=await res.blob();
+        if(!offline && bytes.size>100000 && bytes.size<4000000 && bytes.type.startsWith('audio/')) {
+          cache.set(id,URL.createObjectURL(bytes));
         }
-      } while (queue[0] === track);
-    }
-    track = queue.shift();
-    player.src = new URL('music/'+tracks[track]+'.mp3', base).href;
-    error = false;
+      })
+      .catch(()=>{}) // On a failed preload the media element still has its streaming URL.
+      .finally(()=>{clearTimeout(limit);inflight.delete(id)});
+    inflight.set(id,{ready,ctrl});
   }
   async function playMusic() {
-    if (muted || pending) return;
+    if (offline || muted || pending) return;
     const ticket = ++attempt;
     pending = true;
-    error = false;
-    waiting = false;
+    error = waiting = false;
+    if (player.error) player.src=trackUrl(track);
+    player.preload='auto';
     try {
-      await player.play();
+      const promise=player.play();
+      drawPlayer();
+      await promise;
     } catch (e) {
       if (ticket !== attempt) return;
       waiting = e.name === 'NotAllowedError';
@@ -146,43 +178,64 @@
       }
     }
   }
-  function advance() {
-    pending = false;
+  function pauseMusic() {
+    attempt++;
+    advancing++;
+    pending = waiting = switching = false;
+    player.pause();
+    if (controls.isConnected) drawPlayer();
+  }
+  async function advance() {
+    if (switching || offline || muted) return;
+    const ticket=++advancing;
+    const warming=inflight.get(queue[0]);
+    // A quick tap on Next during startup shouldn't interrupt the current music
+    // while the next recording is still downloading.
+    if(warming && !player.paused && !player.ended && !error && !cache.has(queue[0])) {
+      switching=true;
+      drawPlayer();
+      await warming.ready;
+      if(offline || muted || ticket!==advancing) return;
+    }
+    switching = pending = false;
+    attempt++;
     selectTrack();
-    drawPlayer();
     playMusic();
   }
   musicButton.addEventListener('click',()=>{
-    if (!player.paused || pending) {
-      muted = true;
-      attempt++;
-      pending = false;
-      waiting = false;
-      player.pause();
-      drawPlayer();
+    if ((!player.paused && !error) || pending || switching) {
+      muted=true;
+      pauseMusic();
     } else {
-      muted = false;
+      muted=false;
       playMusic();
     }
     remember();
   });
-  skipButton.addEventListener('click',()=>{muted=false; remember(); advance();});
-  player.addEventListener('ended',()=>{if (!muted) advance();});
-  for (const event of ['playing','pause','error']) {
+  skipButton.addEventListener('click',()=>{muted=false;remember();advance()});
+  player.addEventListener('ended',()=>{if(!muted) advance()});
+  player.addEventListener('playing',prepareNext);
+  for(const event of ['playing','pause','error','waiting','canplay']) {
     player.addEventListener(event,()=>{
-      if(event==='error') error=true;
+      if(event==='error' && player.error) error=true;
       if(controls.isConnected)drawPlayer();
     });
   }
-  // Autoplay can require a real gesture. A deliberate pause always wins.
   function retryOnGesture(e) {
-    if (!waiting || muted || !e.isTrusted || e.target.closest?.('.player')) return;
-    playMusic();
+    if (offline || muted || pending || !e.isTrusted || e.target.closest?.('.player')) return;
+    if (waiting || (player.paused && !error && !player.ended)) playMusic();
   }
   for (const type of ['pointerup','keydown','click','change']) {
     document.addEventListener(type,retryOnGesture,true);
   }
-  window.addEventListener('pagehide',()=>player.pause());
+  function releasePlayer() {
+    offline=true;
+    pauseMusic();
+    for(const job of inflight.values())job.ctrl.abort();
+    for(const url of cache.values())URL.revokeObjectURL(url);
+    cache.clear();
+  }
+  window.addEventListener('pagehide',releasePlayer);
   selectTrack();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const setMotion = active => {
@@ -236,6 +289,43 @@
     lock.textContent=words().lock;
     lock.setAttribute('aria-label',words().lockTitle);
     $('research-map')?.refreshLabels?.();
+    orderCurrentList();
+  }
+  const publication = {"en":{"profile":"Research profile","areas":"Research areas","biomaterials":"Biomaterials","microfluidics":"Microfluidics","tissues":"Tissue models","institutions":"Selected institutions","location":"Country / region","hospital":"University hospital","rank":"QS 2027","hk":"Hong Kong SAR, China","tw":"Taiwan","de":"Germany","ch":"Switzerland","cn":"Mainland China","source":"QS World University Rankings 2027","back":"Back to sign in","title":"Hu MENG · Biomaterials, Microfluidics and Tissue Models","description":"Hu MENG (Keys Tiger Hu MENG, MENG Hu) studies biomaterials, microfluidics and tissue models. Explore the research areas and selected institutions.","brand":"Private portfolio","guide":"Enter your password to access the portfolio.","password":"Password","reveal":"Show password","open":"Unlock portfolio","music":"Music","listen":"Play music","next":"Next track","languages":"Language","shield":"AES-256 encrypted","motion":"Motion","move":"Background motion","nojs":"Enable JavaScript to unlock this portfolio.","org_cuhk":"The Chinese University of Hong Kong","org_ntu":"National Taiwan University","org_tud":"TU Dresden","org_bern":"University of Bern","org_buct":"Beijing University of Chemical Technology","org_leipzig":"University Hospital Leipzig"},"de":{"profile":"Forschungsprofil","areas":"Forschungsgebiete","biomaterials":"Biomaterialien","microfluidics":"Mikrofluidik","tissues":"Gewebemodelle","institutions":"Ausgewählte Einrichtungen","location":"Land / Region","hospital":"Universitätsklinikum","rank":"QS 2027","hk":"Hongkong, China","tw":"Taiwan","de":"Deutschland","ch":"Schweiz","cn":"Festlandchina","source":"QS World University Rankings 2027","back":"Zurück zur Anmeldung","title":"Hu MENG · Biomaterialien, Mikrofluidik und Gewebemodelle","description":"Hu MENG (Keys Tiger Hu MENG, MENG Hu) forscht zu Biomaterialien, Mikrofluidik und Gewebemodellen. Überblick über Forschungsgebiete und ausgewählte Einrichtungen.","brand":"Privates Portfolio","guide":"Bitte geben Sie Ihr Passwort ein.","password":"Passwort","reveal":"Passwort anzeigen","open":"Portfolio öffnen","music":"Musik","listen":"Musik abspielen","next":"Nächstes Stück","languages":"Sprache","shield":"AES-256-verschlüsselt","motion":"Animation","move":"Hintergrundanimation","nojs":"Zum Öffnen des Portfolios JavaScript aktivieren.","org_cuhk":"The Chinese University of Hong Kong","org_ntu":"National Taiwan University","org_tud":"TU Dresden","org_bern":"Universität Bern","org_buct":"Universität für Chemische Technologie Peking","org_leipzig":"Universitätsklinikum Leipzig"},"fr":{"profile":"Profil de recherche","areas":"Domaines de recherche","biomaterials":"Biomatériaux","microfluidics":"Microfluidique","tissues":"Modèles tissulaires","institutions":"Sélection d’établissements","location":"Pays / région","hospital":"Hôpital universitaire","rank":"QS 2027","hk":"Hong Kong, Chine","tw":"Taïwan","de":"Allemagne","ch":"Suisse","cn":"Chine continentale","source":"Classement mondial des universités QS 2027","back":"Retour à la connexion","title":"Hu MENG · Biomatériaux, microfluidique et modèles tissulaires","description":"Hu MENG (Keys Tiger Hu MENG, MENG Hu) étudie les biomatériaux, la microfluidique et les modèles tissulaires. Découvrez ses domaines de recherche et une sélection d’établissements.","brand":"Portfolio privé","guide":"Saisissez votre mot de passe.","password":"Mot de passe","reveal":"Afficher le mot de passe","open":"Ouvrir le portfolio","music":"Musique","listen":"Lire la musique","next":"Morceau suivant","languages":"Langue","shield":"Chiffrement AES-256","motion":"Animation","move":"Animation de fond","nojs":"Activez JavaScript pour ouvrir ce portfolio.","org_cuhk":"Université chinoise de Hong Kong","org_ntu":"Université nationale de Taïwan","org_tud":"TU Dresden","org_bern":"Université de Berne","org_buct":"Université de technologie chimique de Pékin","org_leipzig":"Hôpital universitaire de Leipzig"},"es":{"profile":"Perfil de investigación","areas":"Áreas de investigación","biomaterials":"Biomateriales","microfluidics":"Microfluídica","tissues":"Modelos de tejidos","institutions":"Instituciones destacadas","location":"País / región","hospital":"Hospital universitario","rank":"QS 2027","hk":"Hong Kong, China","tw":"Taiwán","de":"Alemania","ch":"Suiza","cn":"China continental","source":"Clasificación mundial de universidades QS 2027","back":"Volver al acceso","title":"Hu MENG · Biomateriales, microfluídica y modelos de tejidos","description":"Hu MENG (Keys Tiger Hu MENG, MENG Hu) investiga biomateriales, microfluídica y modelos de tejidos. Consulte las áreas de investigación y las instituciones destacadas.","brand":"Portafolio privado","guide":"Introduzca su contraseña.","password":"Contraseña","reveal":"Mostrar contraseña","open":"Abrir portafolio","music":"Música","listen":"Reproducir música","next":"Siguiente pista","languages":"Idioma","shield":"Cifrado AES-256","motion":"Animación","move":"Animación de fondo","nojs":"Active JavaScript para abrir el portafolio.","org_cuhk":"Universidad China de Hong Kong","org_ntu":"Universidad Nacional de Taiwán","org_tud":"TU Dresden","org_bern":"Universidad de Berna","org_buct":"Universidad de Tecnología Química de Pekín","org_leipzig":"Hospital Universitario de Leipzig"},"zh":{"profile":"研究概览","areas":"研究方向","biomaterials":"生物材料","microfluidics":"微流控","tissues":"组织模型","institutions":"部分研究机构","location":"国家或地区","hospital":"大学附属医院","rank":"QS 2027","hk":"中国香港","tw":"中国台湾","de":"德国","ch":"瑞士","cn":"中国内地","source":"QS 2027 世界大学排名","back":"返回登录","title":"Hu MENG · 生物材料、微流控与组织模型","description":"Hu MENG（Keys Tiger Hu MENG、MENG Hu）的研究方向包括生物材料、微流控与组织模型。查看研究方向与部分研究机构。","brand":"私人作品集","guide":"请输入密码，访问我的作品集。","password":"密码","reveal":"显示密码","open":"解锁作品集","music":"音乐","listen":"播放音乐","next":"下一首","languages":"语言","shield":"AES-256 加密","motion":"动效","move":"背景动效","nojs":"请启用 JavaScript 以解锁作品集。","org_cuhk":"香港中文大学","org_ntu":"台湾大学","org_tud":"德累斯顿工业大学","org_bern":"伯尔尼大学","org_buct":"北京化工大学","org_leipzig":"莱比锡大学医院"}};
+  function orderInstitutions(group,mode) {
+    const list=group.querySelector('.org-rows');
+    const rows=[...list.children];
+    const collator = new Intl.Collator(language==='zh'?'zh-Hans':language);
+    rows.sort((a,b)=>{
+      if(mode==='region') {
+        const place=collator.compare(a.querySelector('.org-place').textContent,b.querySelector('.org-place').textContent);
+        if(place)return place;
+      }
+      return Number(a.dataset.order)-Number(b.dataset.order);
+    });
+    group.dataset.mode=mode;
+    list.replaceChildren(...rows);
+    group.querySelector('.org-sort').hidden=false;
+    for(const b of group.querySelectorAll('[data-sort]'))b.setAttribute('aria-pressed',String(b.dataset.sort===mode));
+  }
+  function orderCurrentList(){
+    const g=document.querySelector('.org-set');
+    if(g)orderInstitutions(g,g.dataset.mode||'qs');
+  }
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest?.('[data-sort]');
+    if(btn)orderInstitutions(btn.closest('.org-set'),btn.dataset.sort);
+  });
+  function translateSummary(){
+    const copy=publication[language];
+    for (const label of document.querySelectorAll('[data-public]')) {
+      label.textContent=copy[label.dataset.public];
+    }
+    for(const a of document.querySelectorAll('.overview-foot [hreflang]')){
+      if(a.hreflang===document.documentElement.lang)a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    }
+    orderCurrentList();
   }
   const setLanguage = next => {
     language = Object.hasOwn(strings,next) ? next : 'en';
@@ -246,7 +336,8 @@
     $('language-name').textContent=picker.selectedOptions[0].textContent;
     drawPlayer();
     if (opened) {localizePage(); return;}
-    document.title = text.title;
+    document.title = publication[language].title;
+    translateSummary();
     $('brand-name').textContent = text.brand;
     $('gate-guide').textContent = text.guide;
     $('password-label').textContent = text.password;
@@ -260,7 +351,15 @@
     say(feedback);
   };
   picker.addEventListener('change',()=>{setLanguage(picker.value);remember();});
-  setLanguage(history.state?.lang);
+  // The links work without JavaScript. In the live reader keep playback and input intact.
+  document.querySelector('.overview-foot nav').addEventListener('click',e=>{
+    const a=e.target.closest('a[hreflang]');
+    if (!a || e.button!==0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    setLanguage(a.hreflang.split('-')[0]);
+    remember();
+  });
+  setLanguage(history.state?.lang || picker.value);
   playMusic();
   motion.addEventListener('click', () => setMotion(motion.getAttribute('aria-pressed') !== 'true'));
   reduced.addEventListener('change', e => setMotion(!e.matches));
@@ -292,7 +391,7 @@
   arrangeMotes();
   setMotion(!reduced.matches);
   const close = () => {
-    player.pause();
+    releasePlayer();
     remember();
     opened = null;
     bindings = [];
@@ -327,7 +426,7 @@
   function resolvePage(url) {
     if (!opened || url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return null;
     let relative = url.pathname.slice(base.pathname.length);
-    if (relative === '') relative = 'index.html';
+    if (relative === '' || /^(?:de|es|fr|zh)\/(?:index\.html)?$/.test(relative)) relative = 'index.html';
     if (Object.hasOwn(opened.pages,relative)) return relative;
     const alias = relative.replace(/\/(?:index\.html)?$/,'');
     return Object.hasOwn(opened.aliases,alias) ? opened.aliases[alias] : null;
@@ -436,6 +535,7 @@
       pass.focus();
       return;
     }
+    if (!muted && player.paused) playMusic();
     busy = true;
     submit.disabled = true;
     toggle.disabled = true;
@@ -454,6 +554,7 @@
       const content = await unlock(binary,secret);
       secret = '';
       opened = content;
+      if (!muted && player.paused && !pending) playMusic();
       field.replaceChildren();
       const style = document.createElement('style');
       style.id = 'protected-styles';
