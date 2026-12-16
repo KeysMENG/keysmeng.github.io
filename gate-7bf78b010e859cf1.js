@@ -1,24 +1,25 @@
 (() => {
   'use strict';
   const base = new URL('./', document.currentScript.src);
-  const payloadUrl = new URL('portfolio-c1d362612509326d.bin', base);
+  const payloadUrl = new URL('portfolio-37ab4f2b2994db58.bin', base);
   const $ = id => document.getElementById(id);
   const form = $('unlock'), pass = $('pass'), toggle = $('reveal'), submit = $('open'), message = $('gate-message');
   // History changes from nested aliases must not rebase the restored sign-in artwork.
   for (const el of document.querySelectorAll('link[href], .locked img[src], .locked source[srcset]')) {
     const attr = el.matches('link') ? 'href' : el.matches('img') ? 'src' : 'srcset';
     const file = el.getAttribute(attr);
-    if (file.startsWith('../')) el.setAttribute(attr, new URL(file,location.href).href);
+    if (!file.startsWith('https://')) el.setAttribute(attr, new URL(file,location.href).href);
   }
   const locked = document.body.cloneNode(true);
   const label = document.title;
+  const ownerName = $('gate-title').textContent.trim();
   let opened = null, displayed = null;
   const strings = {
     en: {
       lock:'Lock', lockTitle:'Lock portfolio', music:'Music', listen:'Play music', silence:'Pause music', next:'Next track', failed:'Audio unavailable. Try the next track.',
       tracks:['Afterglow · Piano','Chamber Waltz · Classical','Ignition · Electronic'],
-      brand:'Private portfolio',
-      guide:'Enter your password to access the portfolio.', password:'Password',
+
+      password:'Password',
       reveal:'Show password', hide:'Hide password', open:'Unlock portfolio', busy:'Unlocking…',
       shield:'AES-256 encrypted', motion:'Motion', move:'Background motion',
       play:'Resume motion', pause:'Pause motion', languages:'Language',
@@ -28,8 +29,8 @@
       secure:'Open this portfolio at its secure HTTPS address.'
     },
     de: {
-      brand:'Privates Portfolio',
-      guide:'Bitte geben Sie Ihr Passwort ein.', password:'Passwort',
+
+      password:'Passwort',
       reveal:'Passwort anzeigen', hide:'Passwort ausblenden', open:'Portfolio öffnen', busy:'Wird geöffnet…',
       shield:'AES-256-verschlüsselt', motion:'Animation', move:'Hintergrundanimation',
       play:'Animation fortsetzen', pause:'Animation anhalten', languages:'Sprache',
@@ -41,8 +42,8 @@
       tracks:['Nachglühen · Klavier','Kammerwalzer · Klassik','Zündfunke · Elektronik']
     },
     fr: {
-      brand:'Portfolio privé',
-      guide:'Saisissez votre mot de passe.', password:'Mot de passe',
+
+      password:'Mot de passe',
       reveal:'Afficher le mot de passe', hide:'Masquer le mot de passe', open:'Ouvrir le portfolio', busy:'Ouverture…',
       shield:'Chiffrement AES-256', motion:'Animation', move:'Animation de fond',
       play:'Reprendre l’animation', pause:'Suspendre l’animation', languages:'Langue',
@@ -54,8 +55,8 @@
       tracks:['Rémanence · Piano','Valse de chambre · Classique','Étincelle · Électronique']
     },
     es: {
-      brand:'Portafolio privado',
-      guide:'Introduzca su contraseña.', password:'Contraseña',
+
+      password:'Contraseña',
       reveal:'Mostrar contraseña', hide:'Ocultar contraseña', open:'Abrir portafolio', busy:'Abriendo…',
       shield:'Cifrado AES-256', motion:'Animación', move:'Animación de fondo',
       play:'Reanudar la animación', pause:'Pausar la animación', languages:'Idioma',
@@ -69,8 +70,8 @@
     zh: {
       lock:'锁定', lockTitle:'锁定作品集', music:'音乐', listen:'播放音乐', silence:'暂停音乐', next:'下一首', failed:'音频不可用，请尝试下一首。',
       tracks:['余晖 · 钢琴','室内圆舞曲 · 古典','启程 · 电子'],
-      brand:'私人作品集',
-      guide:'请输入密码，访问我的作品集。', password:'密码',
+
+      password:'密码',
       reveal:'显示密码', hide:'隐藏密码', open:'解锁作品集', busy:'正在解锁…',
       shield:'AES-256 加密', motion:'动效', move:'背景动效',
       play:'开启动效', pause:'暂停动效', languages:'语言',
@@ -96,7 +97,10 @@
   // Only non-sensitive display preferences live in the current history entry.
   let muted = history.state?.quiet === true;
   const preferences = () => ({lang:language,quiet:muted});
-  const remember = () => history.replaceState(preferences(),'',location.href);
+  const remember = (url=location.href) => {
+    try { history.replaceState(preferences(),'',url); }
+    catch (e) { if(e.name!=='SecurityError')throw e; }
+  };
   // Keep a single, gesture-authorized media element alive through unlock and navigation.
   const player = new Audio();
   const tracks = ["music/afterglow-d305cb7117fe.mp3","music/waltz-5d6cbf6802d0.mp3","music/ignition-5c3e79f31def.mp3"];
@@ -285,37 +289,17 @@
       else node.nodeValue=value;
     }
     document.title=opened.pages[displayed].title.split(' | ').map(translate).join(' | ');
+    for(const heading of document.querySelectorAll('.welcome-card h1,.site-header .brand,.footer strong')){
+      heading.textContent=ownerName;
+    }
+    const navButton=$('reader-menu');
+    if(navButton)navButton.textContent=({en:'Menu',de:'Menü',fr:'Menu',es:'Menú',zh:'菜单'})[language];
     const lock=$('portfolio-lock');
     lock.textContent=words().lock;
     lock.setAttribute('aria-label',words().lockTitle);
     $('research-map')?.refreshLabels?.();
-    orderCurrentList();
   }
-  const publication = {"en":{"profile":"Research profile","areas":"Research areas","biomaterials":"Biomaterials","microfluidics":"Microfluidics","tissues":"Tissue models","institutions":"Selected institutions","location":"Country / region","hospital":"University hospital","rank":"QS 2027","hk":"Hong Kong SAR, China","tw":"Taiwan","de":"Germany","ch":"Switzerland","cn":"Mainland China","source":"QS World University Rankings 2027","back":"Back to sign in","title":"Hu MENG · Biomaterials, Microfluidics and Tissue Models","description":"Hu MENG (Keys Tiger Hu MENG, MENG Hu) studies biomaterials, microfluidics and tissue models. Explore the research areas and selected institutions.","brand":"Private portfolio","guide":"Enter your password to access the portfolio.","password":"Password","reveal":"Show password","open":"Unlock portfolio","music":"Music","listen":"Play music","next":"Next track","languages":"Language","shield":"AES-256 encrypted","motion":"Motion","move":"Background motion","nojs":"Enable JavaScript to unlock this portfolio.","org_cuhk":"The Chinese University of Hong Kong","org_ntu":"National Taiwan University","org_tud":"TU Dresden","org_bern":"University of Bern","org_buct":"Beijing University of Chemical Technology","org_leipzig":"University Hospital Leipzig"},"de":{"profile":"Forschungsprofil","areas":"Forschungsgebiete","biomaterials":"Biomaterialien","microfluidics":"Mikrofluidik","tissues":"Gewebemodelle","institutions":"Ausgewählte Einrichtungen","location":"Land / Region","hospital":"Universitätsklinikum","rank":"QS 2027","hk":"Hongkong, China","tw":"Taiwan","de":"Deutschland","ch":"Schweiz","cn":"Festlandchina","source":"QS World University Rankings 2027","back":"Zurück zur Anmeldung","title":"Hu MENG · Biomaterialien, Mikrofluidik und Gewebemodelle","description":"Hu MENG (Keys Tiger Hu MENG, MENG Hu) forscht zu Biomaterialien, Mikrofluidik und Gewebemodellen. Überblick über Forschungsgebiete und ausgewählte Einrichtungen.","brand":"Privates Portfolio","guide":"Bitte geben Sie Ihr Passwort ein.","password":"Passwort","reveal":"Passwort anzeigen","open":"Portfolio öffnen","music":"Musik","listen":"Musik abspielen","next":"Nächstes Stück","languages":"Sprache","shield":"AES-256-verschlüsselt","motion":"Animation","move":"Hintergrundanimation","nojs":"Zum Öffnen des Portfolios JavaScript aktivieren.","org_cuhk":"The Chinese University of Hong Kong","org_ntu":"National Taiwan University","org_tud":"TU Dresden","org_bern":"Universität Bern","org_buct":"Universität für Chemische Technologie Peking","org_leipzig":"Universitätsklinikum Leipzig"},"fr":{"profile":"Profil de recherche","areas":"Domaines de recherche","biomaterials":"Biomatériaux","microfluidics":"Microfluidique","tissues":"Modèles tissulaires","institutions":"Sélection d’établissements","location":"Pays / région","hospital":"Hôpital universitaire","rank":"QS 2027","hk":"Hong Kong, Chine","tw":"Taïwan","de":"Allemagne","ch":"Suisse","cn":"Chine continentale","source":"Classement mondial des universités QS 2027","back":"Retour à la connexion","title":"Hu MENG · Biomatériaux, microfluidique et modèles tissulaires","description":"Hu MENG (Keys Tiger Hu MENG, MENG Hu) étudie les biomatériaux, la microfluidique et les modèles tissulaires. Découvrez ses domaines de recherche et une sélection d’établissements.","brand":"Portfolio privé","guide":"Saisissez votre mot de passe.","password":"Mot de passe","reveal":"Afficher le mot de passe","open":"Ouvrir le portfolio","music":"Musique","listen":"Lire la musique","next":"Morceau suivant","languages":"Langue","shield":"Chiffrement AES-256","motion":"Animation","move":"Animation de fond","nojs":"Activez JavaScript pour ouvrir ce portfolio.","org_cuhk":"Université chinoise de Hong Kong","org_ntu":"Université nationale de Taïwan","org_tud":"TU Dresden","org_bern":"Université de Berne","org_buct":"Université de technologie chimique de Pékin","org_leipzig":"Hôpital universitaire de Leipzig"},"es":{"profile":"Perfil de investigación","areas":"Áreas de investigación","biomaterials":"Biomateriales","microfluidics":"Microfluídica","tissues":"Modelos de tejidos","institutions":"Instituciones destacadas","location":"País / región","hospital":"Hospital universitario","rank":"QS 2027","hk":"Hong Kong, China","tw":"Taiwán","de":"Alemania","ch":"Suiza","cn":"China continental","source":"Clasificación mundial de universidades QS 2027","back":"Volver al acceso","title":"Hu MENG · Biomateriales, microfluídica y modelos de tejidos","description":"Hu MENG (Keys Tiger Hu MENG, MENG Hu) investiga biomateriales, microfluídica y modelos de tejidos. Consulte las áreas de investigación y las instituciones destacadas.","brand":"Portafolio privado","guide":"Introduzca su contraseña.","password":"Contraseña","reveal":"Mostrar contraseña","open":"Abrir portafolio","music":"Música","listen":"Reproducir música","next":"Siguiente pista","languages":"Idioma","shield":"Cifrado AES-256","motion":"Animación","move":"Animación de fondo","nojs":"Active JavaScript para abrir el portafolio.","org_cuhk":"Universidad China de Hong Kong","org_ntu":"Universidad Nacional de Taiwán","org_tud":"TU Dresden","org_bern":"Universidad de Berna","org_buct":"Universidad de Tecnología Química de Pekín","org_leipzig":"Hospital Universitario de Leipzig"},"zh":{"profile":"研究概览","areas":"研究方向","biomaterials":"生物材料","microfluidics":"微流控","tissues":"组织模型","institutions":"部分研究机构","location":"国家或地区","hospital":"大学附属医院","rank":"QS 2027","hk":"中国香港","tw":"中国台湾","de":"德国","ch":"瑞士","cn":"中国内地","source":"QS 2027 世界大学排名","back":"返回登录","title":"Hu MENG · 生物材料、微流控与组织模型","description":"Hu MENG（Keys Tiger Hu MENG、MENG Hu）的研究方向包括生物材料、微流控与组织模型。查看研究方向与部分研究机构。","brand":"私人作品集","guide":"请输入密码，访问我的作品集。","password":"密码","reveal":"显示密码","open":"解锁作品集","music":"音乐","listen":"播放音乐","next":"下一首","languages":"语言","shield":"AES-256 加密","motion":"动效","move":"背景动效","nojs":"请启用 JavaScript 以解锁作品集。","org_cuhk":"香港中文大学","org_ntu":"台湾大学","org_tud":"德累斯顿工业大学","org_bern":"伯尔尼大学","org_buct":"北京化工大学","org_leipzig":"莱比锡大学医院"}};
-  function orderInstitutions(group,mode) {
-    const list=group.querySelector('.org-rows');
-    const rows=[...list.children];
-    const collator = new Intl.Collator(language==='zh'?'zh-Hans':language);
-    rows.sort((a,b)=>{
-      if(mode==='region') {
-        const place=collator.compare(a.querySelector('.org-place').textContent,b.querySelector('.org-place').textContent);
-        if(place)return place;
-      }
-      return Number(a.dataset.order)-Number(b.dataset.order);
-    });
-    group.dataset.mode=mode;
-    list.replaceChildren(...rows);
-    group.querySelector('.org-sort').hidden=false;
-    for(const b of group.querySelectorAll('[data-sort]'))b.setAttribute('aria-pressed',String(b.dataset.sort===mode));
-  }
-  function orderCurrentList(){
-    const g=document.querySelector('.org-set');
-    if(g)orderInstitutions(g,g.dataset.mode||'qs');
-  }
-  document.addEventListener('click',e=>{
-    const btn=e.target.closest?.('[data-sort]');
-    if(btn)orderInstitutions(btn.closest('.org-set'),btn.dataset.sort);
-  });
+  const publication = {"en":{"profile":"Research profile","biomaterials":"Biomaterials","microfluidics":"Microfluidics","tissues":"Tissue models","hk":"Hong Kong SAR, China","tw":"Taiwan","de":"Germany","ch":"Switzerland","cn":"Mainland China","back":"Back to sign in","title":"Keys Tiger Hu MENG | Biomaterials, Microfluidics & Tissue Models","description":"Research portfolio of Keys Tiger Hu MENG. Explore biomaterials, microfluidics and tissue models, with a background spanning institutions in Asia and Europe.","brand":"Research portfolio","guide":"I study biomaterials, microfluidics and tissue models.","password":"Password","reveal":"Show password","open":"Unlock portfolio","music":"Music","listen":"Play music","next":"Next track","languages":"Language","shield":"AES-256 encrypted","motion":"Motion","move":"Background motion","nojs":"Enable JavaScript to unlock this portfolio.","asia":"Asia","europe":"Europe","institutions":"Education and research","aliases":"You can also find my work under Hu MENG and MENG Hu.","alt":"A silhouette with a luminous DNA helix","access":"Enter the password shared with you to unlock the portfolio.","org_cuhk":"The Chinese University of Hong Kong","org_ntu":"National Taiwan University","org_buct":"Beijing University of Chemical Technology","org_bern":"University of Bern","org_tud":"TU Dresden","org_leipzig":"University Hospital Leipzig","locale":"en_US"},"de":{"profile":"Forschungsprofil","biomaterials":"Biomaterialien","microfluidics":"Mikrofluidik","tissues":"Gewebemodelle","hk":"Hongkong, China","tw":"Taiwan","de":"Deutschland","ch":"Schweiz","cn":"Festlandchina","back":"Zurück zur Anmeldung","title":"Keys Tiger Hu MENG | Biomaterialien, Mikrofluidik und Gewebemodelle","description":"Keys Tiger Hu MENG erforscht Biomaterialien, Mikrofluidik und Gewebemodelle. Ein Überblick über Studium und Forschung in Asien und Europa.","brand":"Forschung","guide":"Ich erforsche Biomaterialien, Mikrofluidik und Gewebemodelle.","password":"Passwort","reveal":"Passwort anzeigen","open":"Portfolio öffnen","music":"Musik","listen":"Musik abspielen","next":"Nächstes Stück","languages":"Sprache","shield":"AES-256-verschlüsselt","motion":"Animation","move":"Hintergrundanimation","nojs":"Zum Öffnen des Portfolios JavaScript aktivieren.","asia":"Asien","europe":"Europa","institutions":"Studium und Forschung","aliases":"Meine Arbeiten sind auch unter Hu MENG und MENG Hu zu finden.","alt":"Silhouette mit leuchtender DNA-Helix","access":"Geben Sie das erhaltene Passwort ein, um das Portfolio zu öffnen.","org_cuhk":"The Chinese University of Hong Kong","org_ntu":"National Taiwan University","org_buct":"Universität für Chemische Technologie Peking","org_bern":"Universität Bern","org_tud":"TU Dresden","org_leipzig":"Universitätsklinikum Leipzig","locale":"de_DE"},"fr":{"profile":"Profil de recherche","biomaterials":"Biomatériaux","microfluidics":"Microfluidique","tissues":"Modèles tissulaires","hk":"Hong Kong, Chine","tw":"Taïwan","de":"Allemagne","ch":"Suisse","cn":"Chine continentale","back":"Retour à la connexion","title":"Keys Tiger Hu MENG | Biomatériaux, microfluidique et modèles tissulaires","description":"Keys Tiger Hu MENG étudie les biomatériaux, la microfluidique et les modèles tissulaires. Découvrez son parcours en Asie et en Europe.","brand":"Recherche","guide":"Mes recherches portent sur les biomatériaux, la microfluidique et les modèles tissulaires.","password":"Mot de passe","reveal":"Afficher le mot de passe","open":"Ouvrir le portfolio","music":"Musique","listen":"Lire la musique","next":"Morceau suivant","languages":"Langue","shield":"Chiffrement AES-256","motion":"Animation","move":"Animation de fond","nojs":"Activez JavaScript pour ouvrir ce portfolio.","asia":"Asie","europe":"Europe","institutions":"Formation et recherche","aliases":"Mes travaux paraissent aussi sous les noms de Hu MENG et MENG Hu.","alt":"Silhouette devant une hélice d’ADN lumineuse","access":"Saisissez le mot de passe reçu pour ouvrir le portfolio.","org_cuhk":"Université chinoise de Hong Kong","org_ntu":"Université nationale de Taïwan","org_buct":"Université de technologie chimique de Pékin","org_bern":"Université de Berne","org_tud":"TU Dresden","org_leipzig":"Hôpital universitaire de Leipzig","locale":"fr_FR"},"es":{"profile":"Perfil de investigación","biomaterials":"Biomateriales","microfluidics":"Microfluídica","tissues":"Modelos de tejidos","hk":"Hong Kong, China","tw":"Taiwán","de":"Alemania","ch":"Suiza","cn":"China continental","back":"Volver al acceso","title":"Keys Tiger Hu MENG | Biomateriales, microfluídica y modelos de tejidos","description":"Keys Tiger Hu MENG investiga biomateriales, microfluídica y modelos de tejidos. Conoce su trayectoria en Asia y Europa.","brand":"Investigación","guide":"Investigo biomateriales, microfluídica y modelos de tejidos.","password":"Contraseña","reveal":"Mostrar contraseña","open":"Abrir portafolio","music":"Música","listen":"Reproducir música","next":"Siguiente pista","languages":"Idioma","shield":"Cifrado AES-256","motion":"Animación","move":"Animación de fondo","nojs":"Active JavaScript para abrir el portafolio.","asia":"Asia","europe":"Europa","institutions":"Formación e investigación","aliases":"Mis trabajos también aparecen bajo los nombres Hu MENG y MENG Hu.","alt":"Silueta junto a una hélice de ADN luminosa","access":"Introduzca la contraseña que ha recibido para abrir el portafolio.","org_cuhk":"Universidad China de Hong Kong","org_ntu":"Universidad Nacional de Taiwán","org_buct":"Universidad de Tecnología Química de Pekín","org_bern":"Universidad de Berna","org_tud":"TU Dresden","org_leipzig":"Hospital Universitario de Leipzig","locale":"es_ES"},"zh":{"profile":"研究概览","biomaterials":"生物材料","microfluidics":"微流控","tissues":"组织模型","hk":"中国香港","tw":"中国台湾","de":"德国","ch":"瑞士","cn":"中国内地","back":"返回登录","title":"Keys Tiger Hu MENG | 生物材料、微流控与组织模型","description":"Keys Tiger Hu MENG 的研究方向包括生物材料、微流控与组织模型。在这里可以了解其在亚洲和欧洲的求学与研究经历。","brand":"研究作品集","guide":"我研究生物材料、微流控与组织模型。","password":"密码","reveal":"显示密码","open":"解锁作品集","music":"音乐","listen":"播放音乐","next":"下一首","languages":"语言","shield":"AES-256 加密","motion":"动效","move":"背景动效","nojs":"请启用 JavaScript 以解锁作品集。","asia":"亚洲","europe":"欧洲","institutions":"求学与研究","aliases":"我的研究成果也可通过 Hu MENG 或 MENG Hu 检索。","alt":"人物剪影与发光的 DNA 双螺旋","access":"请输入收到的密码以解锁作品集。","org_cuhk":"香港中文大学","org_ntu":"台湾大学","org_buct":"北京化工大学","org_bern":"伯尔尼大学","org_tud":"德累斯顿工业大学","org_leipzig":"莱比锡大学医院","locale":"zh_CN"}};
   function translateSummary(){
     const copy=publication[language];
     for (const label of document.querySelectorAll('[data-public]')) {
@@ -325,7 +309,39 @@
       if(a.hreflang===document.documentElement.lang)a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     }
-    orderCurrentList();
+  }
+  // Public language links have real HTML destinations. A reader can share the
+  // selected language without reloading the audio or sending the form anywhere.
+  function syncSummaryAddress() {
+    const canonical = document.querySelector('link[rel=canonical]');
+    if(!canonical || opened) return;
+    const tag=document.documentElement.lang;
+    const target=document.querySelector('link[rel=alternate][hreflang="'+tag+'"]');
+    if(!target) return;
+    const selected=new URL(language==='en'?'./':language+'/',base);
+    const copy=publication[language];
+    if(canonical.href!==target.href){
+      canonical.href=target.href;
+      const meta={
+        'description':copy.description,'og:url':target.href,'og:title':copy.title,
+        'og:description':copy.description,'og:locale':copy.locale,'og:image:alt':copy.alt,
+        'twitter:title':copy.title,'twitter:description':copy.description,'twitter:image:alt':copy.alt
+      };
+      for(const [k,v] of Object.entries(meta)){
+        const element=document.querySelector('meta[name="'+k+'"],meta[property="'+k+'"]');
+        if(element)element.content=v;
+      }
+      const script=document.querySelector('script[type="application/ld+json"]');
+      const data=JSON.parse(script.textContent);
+      Object.assign(data,{'@id':target.href+'#profile',url:target.href,name:copy.title,inLanguage:tag,description:copy.description});
+      data.mainEntity.knowsAbout=[copy.biomaterials,copy.microfluidics,copy.tissues];
+      document.querySelectorAll('.org-row strong').forEach((n,i)=>{data.mentions[i].name=n.textContent;});
+      script.textContent=JSON.stringify(data);
+    }
+    if(location.pathname!==selected.pathname && !location.pathname.endsWith(selected.pathname+'index.html')) {
+      selected.hash=location.hash;
+      remember(selected.href);
+    }
   }
   const setLanguage = next => {
     language = Object.hasOwn(strings,next) ? next : 'en';
@@ -338,8 +354,10 @@
     if (opened) {localizePage(); return;}
     document.title = publication[language].title;
     translateSummary();
-    $('brand-name').textContent = text.brand;
-    $('gate-guide').textContent = text.guide;
+    syncSummaryAddress();
+    document.querySelector('.overview-foot nav').setAttribute('aria-label',text.languages);
+    $('brand-name').textContent = publication[language].brand;
+    $('gate-guide').textContent = publication[language].guide;
     $('password-label').textContent = text.password;
     pass.placeholder = text.password;
     $('action-text').textContent = busy ? text.busy : text.open;
@@ -487,7 +505,38 @@
         script.remove();
       }
       bindPage();
-      row.append(brand,controls,lock);
+      const nav=document.querySelector('.site-header nav');
+      const toggleNav=document.createElement('button');
+      toggleNav.id='reader-menu';
+      toggleNav.type='button';
+      nav.id='reader-nav';
+      toggleNav.setAttribute('aria-controls',nav.id);
+      toggleNav.setAttribute('aria-expanded','false');
+      row.append(brand,toggleNav,controls,lock);
+      const more=nav.querySelector('details');
+      const setMenu=on=>{
+        toggleNav.setAttribute('aria-expanded',String(on));
+        nav.classList.toggle('menu-open',on);
+        if(!on && more) more.open=false;
+      };
+      toggleNav.addEventListener('click',e=>{
+        const opening=!nav.classList.contains('menu-open');
+        setMenu(opening);
+        if(opening && !e.detail)nav.querySelector('a')?.focus();
+      });
+      row.parentElement.addEventListener('keydown',e=>{
+        if(e.key!=='Escape')return;
+        if(more?.open) {
+          more.open=false;
+          more.querySelector('summary').focus();
+        } else if(nav.classList.contains('menu-open')) {
+          setMenu(false);
+          toggleNav.focus();
+        }
+      });
+      nav.addEventListener('click',e=>{
+        if(e.target.closest('a'))setMenu(false);
+      });
       localizePage();
       const main = document.querySelector('main');
       main.tabIndex = -1;
@@ -496,6 +545,10 @@
     position(url);
   }
 
+  document.addEventListener('pointerdown',event=>{
+    const menu=document.querySelector('.site-header nav details[open]');
+    if(menu && !menu.contains(event.target))menu.open=false;
+  });
   toggle.addEventListener('click', () => {
     if (pass.type === 'password') {
       pass.type = 'text';
@@ -514,7 +567,13 @@
     if (location.href !== url.href) history.pushState(preferences(),'',url);
     render();
   });
-  window.addEventListener('popstate', () => { if (opened) render(); });
+  window.addEventListener('popstate', () => {
+    if (opened) render();
+    else if(document.querySelector('link[rel=canonical]')){
+      const folder=location.pathname.slice(base.pathname.length).split('/')[0];
+      setLanguage(Object.hasOwn(strings,folder)?folder:'en');
+    }
+  });
   window.addEventListener('pagehide', () => {
     pass.value = '';
     if (!opened) return;
