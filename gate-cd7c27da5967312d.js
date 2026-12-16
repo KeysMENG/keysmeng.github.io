@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const base = new URL('./', document.currentScript.src);
-  const payloadUrl = new URL('portfolio-9a4cbb2aeae94fd2.bin', base);
+  const payloadUrl = new URL('portfolio-fcdca7e8f6462550.bin', base);
   const $ = id => document.getElementById(id);
   const form = $('unlock'), pass = $('pass'), toggle = $('reveal'), submit = $('open'), message = $('gate-message');
   // History changes from nested aliases must not rebase the restored sign-in artwork.
@@ -15,6 +15,8 @@
   let opened = null, displayed = null;
   const strings = {
     en: {
+      lock:'Lock', lockTitle:'Lock portfolio', music:'Music', listen:'Play music', silence:'Pause music', next:'Next track', failed:'Audio unavailable. Try the next track.',
+      tracks:['Afterglow · Piano','Chamber Waltz · Classical','Ignition · Electronic'],
       title:'Hu Meng · Private portfolio', brand:'Private portfolio',
       guide:'Enter your password to access the portfolio.', password:'Password',
       reveal:'Show password', hide:'Hide password', open:'Unlock portfolio', busy:'Unlocking…',
@@ -25,7 +27,48 @@
       unavailable:'Unable to load the portfolio. Please reload and try again.',
       secure:'Open this portfolio at its secure HTTPS address.'
     },
+    de: {
+      title:'Hu Meng · Privates Portfolio', brand:'Privates Portfolio',
+      guide:'Bitte geben Sie Ihr Passwort ein.', password:'Passwort',
+      reveal:'Passwort anzeigen', hide:'Passwort ausblenden', open:'Portfolio öffnen', busy:'Wird geöffnet…',
+      shield:'AES-256-verschlüsselt', motion:'Animation', move:'Hintergrundanimation',
+      play:'Animation fortsetzen', pause:'Animation anhalten', languages:'Sprache',
+      required:'Bitte geben Sie Ihr Passwort ein.',
+      invalid:'Öffnen fehlgeschlagen. Bitte prüfen Sie Ihr Passwort.',
+      unavailable:'Laden fehlgeschlagen. Bitte laden Sie die Seite neu.',
+      secure:'Öffnen Sie das Portfolio über die sichere HTTPS-Adresse.',
+      lock:'Sperren', lockTitle:'Portfolio sperren', music:'Musik', listen:'Musik abspielen', silence:'Musik anhalten', next:'Nächstes Stück', failed:'Audio nicht verfügbar. Nächstes Stück versuchen.',
+      tracks:['Nachglühen · Klavier','Kammerwalzer · Klassik','Zündfunke · Elektronik']
+    },
+    fr: {
+      title:'Hu Meng · Portfolio privé', brand:'Portfolio privé',
+      guide:'Saisissez votre mot de passe.', password:'Mot de passe',
+      reveal:'Afficher le mot de passe', hide:'Masquer le mot de passe', open:'Ouvrir le portfolio', busy:'Ouverture…',
+      shield:'Chiffrement AES-256', motion:'Animation', move:'Animation de fond',
+      play:'Reprendre l’animation', pause:'Suspendre l’animation', languages:'Langue',
+      required:'Veuillez saisir votre mot de passe.',
+      invalid:'Accès impossible. Vérifiez votre mot de passe et réessayez.',
+      unavailable:'Chargement impossible. Veuillez actualiser la page.',
+      secure:'Ouvrez ce portfolio à son adresse HTTPS sécurisée.',
+      lock:'Verrouiller', lockTitle:'Verrouiller le portfolio', music:'Musique', listen:'Lire la musique', silence:'Suspendre la musique', next:'Morceau suivant', failed:'Audio indisponible. Essayez le morceau suivant.',
+      tracks:['Rémanence · Piano','Valse de chambre · Classique','Étincelle · Électronique']
+    },
+    es: {
+      title:'Hu Meng · Portafolio privado', brand:'Portafolio privado',
+      guide:'Introduzca su contraseña para acceder.', password:'Contraseña',
+      reveal:'Mostrar contraseña', hide:'Ocultar contraseña', open:'Abrir portafolio', busy:'Abriendo…',
+      shield:'Cifrado AES-256', motion:'Animación', move:'Animación de fondo',
+      play:'Reanudar la animación', pause:'Pausar la animación', languages:'Idioma',
+      required:'Introduzca su contraseña.',
+      invalid:'No se pudo abrir. Revise su contraseña e inténtelo de nuevo.',
+      unavailable:'No se pudo cargar el portafolio. Recargue la página.',
+      secure:'Abra el portafolio desde su dirección HTTPS segura.',
+      lock:'Bloquear', lockTitle:'Bloquear portafolio', music:'Música', listen:'Reproducir música', silence:'Pausar música', next:'Siguiente pista', failed:'Audio no disponible. Pruebe la pista siguiente.',
+      tracks:['Resplandor · Piano','Vals de cámara · Clásica','Chispa · Electrónica']
+    },
     zh: {
+      lock:'锁定', lockTitle:'锁定作品集', music:'音乐', listen:'播放音乐', silence:'暂停音乐', next:'下一首', failed:'音频不可用，请尝试下一首。',
+      tracks:['余晖 · 钢琴','室内圆舞曲 · 古典','启程 · 电子'],
       title:'Hu Meng · 私人作品集', brand:'私人作品集',
       guide:'请输入密码，访问我的作品集。', password:'密码',
       reveal:'显示密码', hide:'隐藏密码', open:'解锁作品集', busy:'正在解锁…',
@@ -48,7 +91,99 @@
     toggle.setAttribute('aria-label',toggle.title);
   };
   const hide = () => { pass.type = 'password'; updateEye(); };
-  const english = $('lang-en'), chinese = $('lang-zh'), motion = $('motion');
+  const motion = $('motion'), controls = $('reader-controls'), picker = $('language');
+  const musicButton = $('music-toggle'), skipButton = $('music-next');
+  // Only non-sensitive display preferences live in the current history entry.
+  let muted = history.state?.quiet === true;
+  const preferences = () => ({lang:language,quiet:muted});
+  const remember = () => history.replaceState(preferences(),'',location.href);
+  const player = new Audio();
+  player.volume = .24;
+  player.preload = 'none';
+  const tracks = ['afterglow','waltz','ignition'];
+  let track = -1, queue = [], pending = false, waiting = false, error = false, attempt = 0;
+  function drawPlayer() {
+    const text = words();
+    const playing = !player.paused && !player.ended;
+    const description = error ? text.failed : playing ? text.silence : text.listen;
+    musicButton.dataset.playing = String(playing);
+    musicButton.title = description+' · '+text.tracks[track];
+    musicButton.setAttribute('aria-label',musicButton.title);
+    $('music-label').textContent = text.music;
+    skipButton.title = text.next;
+    skipButton.setAttribute('aria-label',text.next);
+  }
+  function selectTrack() {
+    if (!queue.length) {
+      do {
+        queue = tracks.map((_,i)=>i);
+        for (let i=queue.length-1; i>0; i--) {
+          const j = Math.floor(Math.random()*(i+1));
+          [queue[j],queue[i]] = [queue[i],queue[j]];
+        }
+      } while (queue[0] === track);
+    }
+    track = queue.shift();
+    player.src = new URL('music/'+tracks[track]+'.mp3', base).href;
+    error = false;
+  }
+  async function playMusic() {
+    if (muted || pending) return;
+    const ticket = ++attempt;
+    pending = true;
+    error = false;
+    waiting = false;
+    try {
+      await player.play();
+    } catch (e) {
+      if (ticket !== attempt) return;
+      waiting = e.name === 'NotAllowedError';
+      error = !waiting && e.name !== 'AbortError';
+    } finally {
+      if (ticket === attempt) {
+        pending = false;
+        if (controls.isConnected) drawPlayer();
+      }
+    }
+  }
+  function advance() {
+    pending = false;
+    selectTrack();
+    drawPlayer();
+    playMusic();
+  }
+  musicButton.addEventListener('click',()=>{
+    if (!player.paused || pending) {
+      muted = true;
+      attempt++;
+      pending = false;
+      waiting = false;
+      player.pause();
+      drawPlayer();
+    } else {
+      muted = false;
+      playMusic();
+    }
+    remember();
+  });
+  skipButton.addEventListener('click',()=>{muted=false; remember(); advance();});
+  player.addEventListener('ended',()=>{if (!muted) advance();});
+  for (const event of ['playing','pause','error']) {
+    player.addEventListener(event,()=>{
+      if(event==='error') error=true;
+      if(controls.isConnected)drawPlayer();
+    });
+  }
+  // Autoplay can require a real gesture. A deliberate pause always wins.
+  function retryOnGesture(e) {
+    if (!waiting || muted || !e.isTrusted || e.target.closest?.('.player')) return;
+    playMusic();
+  }
+  for (const type of ['pointerup','keydown','click','change']) {
+    document.addEventListener(type,retryOnGesture,true);
+  }
+  window.addEventListener('pagehide',()=>player.pause());
+  selectTrack();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const setMotion = active => {
     if (!motion.isConnected) return;
@@ -56,14 +191,62 @@
     motion.setAttribute('aria-pressed',String(active));
     motion.title = active ? words().pause : words().play;
   };
+  // These bindings are made only after authentication, directly on the existing
+  // page. Switching languages keeps filter choices, links and contact drafts intact.
+  let bindings = [];
+  function translate(s) {
+    if (!opened || language==='en') return s;
+    const key = s.trim().replace(/\s+/g,' ');
+    const exact = opened.locales[key]?.[language];
+    if (exact) {
+      const text = key===', and' && language!=='zh' ? ' '+exact : exact;
+      if(language==='zh')return text;
+      return s.replace(/\S(?:[\s\S]*\S)?/,text);
+    }
+    if (key.includes(': ')) {
+      const split = key.indexOf(': ');
+      return translate(key.slice(0,split))+(language==='zh'?'：':' – ')+translate(key.slice(split+2));
+    }
+    if (key.includes(' / ')) return key.split(' / ').map(translate).join(' / ');
+    if (language==='zh' && key==='.')return '。';
+    if (language==='zh' && key===',')return '、';
+    return s;
+  }
+  function bindPage() {
+    bindings = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node=walker.nextNode(); node; node=walker.nextNode()) {
+      if (!node.nodeValue.trim() || node.parentElement.closest('script,style,[data-map-summary],[data-map-focus]')) continue;
+      bindings.push([node,null,node.nodeValue]);
+    }
+    for(const el of document.querySelectorAll('[title],[aria-label],[placeholder],[alt]')) {
+      for(const attr of ['title','aria-label','placeholder','alt']) {
+        if(el.hasAttribute(attr))bindings.push([el,attr,el.getAttribute(attr)]);
+      }
+    }
+  }
+  function localizePage() {
+    for(const [node,attr,source] of bindings) {
+      const value=translate(source);
+      if(attr) node.setAttribute(attr,value);
+      else node.nodeValue=value;
+    }
+    document.title=opened.pages[displayed].title.split(' | ').map(translate).join(' | ');
+    const lock=$('portfolio-lock');
+    lock.textContent=words().lock;
+    lock.setAttribute('aria-label',words().lockTitle);
+    $('research-map')?.refreshLabels?.();
+  }
   const setLanguage = next => {
-    language = next;
+    language = Object.hasOwn(strings,next) ? next : 'en';
     const text = words();
-    document.documentElement.lang = next === 'zh' ? 'zh-Hans' : 'en';
+    document.documentElement.lang = language === 'zh' ? 'zh-Hans' : language;
+    picker.value=language;
+    picker.setAttribute('aria-label',text.languages);
+    $('language-name').textContent=picker.selectedOptions[0].textContent;
+    drawPlayer();
+    if (opened) {localizePage(); return;}
     document.title = text.title;
-    english.setAttribute('aria-pressed',String(next === 'en'));
-    chinese.setAttribute('aria-pressed',String(next === 'zh'));
-    english.parentElement.setAttribute('aria-label',text.languages);
     $('brand-name').textContent = text.brand;
     $('gate-guide').textContent = text.guide;
     $('password-label').textContent = text.password;
@@ -76,8 +259,9 @@
     updateEye();
     say(feedback);
   };
-  english.addEventListener('click', () => setLanguage('en'));
-  chinese.addEventListener('click', () => setLanguage('zh'));
+  picker.addEventListener('change',()=>{setLanguage(picker.value);remember();});
+  setLanguage(history.state?.lang);
+  playMusic();
   motion.addEventListener('click', () => setMotion(motion.getAttribute('aria-pressed') !== 'true'));
   reduced.addEventListener('change', e => setMotion(!e.matches));
 
@@ -108,7 +292,10 @@
   arrangeMotes();
   setMotion(!reduced.matches);
   const close = () => {
+    player.pause();
+    remember();
     opened = null;
+    bindings = [];
     displayed = null;
     pass.value = '';
     document.body.replaceWith(locked.cloneNode(true));
@@ -173,7 +360,7 @@
     // The original pages use relative links from the site's root.
     if (url.pathname.slice(base.pathname.length).includes('/')) {
       url.pathname = base.pathname + route;
-      history.replaceState(null,'',url);
+      history.replaceState(preferences(),'',url);
     }
     if (route !== displayed) {
       const current = opened.pages[route];
@@ -193,13 +380,16 @@
       lock.textContent = 'Lock';
       lock.setAttribute('aria-label','Lock portfolio');
       lock.addEventListener('click',close);
-      row.append(brand,lock);
       if (route === 'profile.html') {
+        $('research-map').translateLabel = translate;
         const script = document.createElement('script');
         script.textContent = opened.map;
         document.body.append(script);
         script.remove();
       }
+      bindPage();
+      row.append(brand,controls,lock);
+      localizePage();
       const main = document.querySelector('main');
       main.tabIndex = -1;
       main.focus({preventScroll:true});
@@ -222,7 +412,7 @@
     const url = new URL(a.href,location.href);
     if (!resolvePage(url)) return;
     e.preventDefault();
-    if (location.href !== url.href) history.pushState(null,'',url);
+    if (location.href !== url.href) history.pushState(preferences(),'',url);
     render();
   });
   window.addEventListener('popstate', () => { if (opened) render(); });
@@ -230,6 +420,7 @@
     pass.value = '';
     if (!opened) return;
     opened = null;
+    bindings = [];
     displayed = null;
     document.body.replaceWith(locked.cloneNode(true));
     document.getElementById('protected-styles')?.remove();
@@ -263,7 +454,6 @@
       const content = await unlock(binary,secret);
       secret = '';
       opened = content;
-      document.documentElement.lang = 'en';
       field.replaceChildren();
       const style = document.createElement('style');
       style.id = 'protected-styles';

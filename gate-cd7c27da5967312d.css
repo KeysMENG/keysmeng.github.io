@@ -3,7 +3,7 @@
   font-weight: 400 800;
   font-style: normal;
   font-display: swap;
-  src: url("entry-f79ba6a96b821700/plus-jakarta-sans-latin.woff2") format("woff2");
+  src: url("entry-cd7c27da5967312d/plus-jakarta-sans-latin.woff2") format("woff2");
 }
 
 /* Keep the entry layout independent of the styles decrypted after sign-in. */
@@ -54,8 +54,8 @@ body.locked {
 body.locked:not(.playing) :is(#motes i,.frequencies i) {animation-play-state:paused}
 body.locked:not(.playing) #motes {visibility:hidden}
 .gate-bar, .gate-foot {text-shadow:0 1px 8px #000b}
-.gate-foot svg,.languages svg {filter:drop-shadow(0 1px 4px #01060d88)}
-.gate-bar, .gate-foot, .signature, .languages, .assurance, #motion {
+.gate-foot svg {filter:drop-shadow(0 1px 4px #01060d88)}
+.gate-bar, .gate-foot, .signature, .assurance, #motion {
   display:flex;align-items:center;
 }
 .gate-bar, .gate-foot {
@@ -72,13 +72,13 @@ body.locked:not(.playing) #motes {visibility:hidden}
   font-size:clamp(11px,1vw,21px);line-height:2;
   font-weight:520;letter-spacing:.39em;text-transform:uppercase;
 }
-.languages {gap:clamp(6px,.51vw,13px);font-size:clamp(14px,1.12vw,24px);font-weight:590}
-.languages svg {width:clamp(19px,1.68vw,34px);margin-right:clamp(5px,.7vw,15px)}
-.languages button {min-height:44px;letter-spacing:.13em;color:#b0bcc4;transition:color .2s}
-.languages button:lang(zh) {letter-spacing:.1em;font-weight:500}
-.languages span {opacity:.58}
-.languages button[aria-pressed="true"] {color:var(--white)}
-.languages button:hover {color:var(--ice)}
+
+
+
+
+
+
+
 
 .locked .gate {
   position:relative;
@@ -259,9 +259,9 @@ body.locked:not(.playing) #motes {visibility:hidden}
   .signature {gap:14px}
   .signature img {width:32px}
   #brand-name {font-size:10px;letter-spacing:.23em;padding-left:13px}
-  .languages {gap:5px;font-size:13px}
-  .languages button {letter-spacing:.06em}
-  .languages svg {width:16px;margin-right:2px}
+
+
+
   .assurance,#motion {gap:9px;letter-spacing:.18em;font-size:9px}
   .assurance svg {width:18px}
   #motion svg {width:28px}
@@ -271,8 +271,8 @@ body.locked:not(.playing) #motes {visibility:hidden}
 @media (max-width:375px) {
   .signature {gap:10px}
   #brand-name {font-size:9px;letter-spacing:.17em;padding-left:10px}
-  .languages {font-size:12px}
-  .languages svg {display:none}
+
+
   .assurance,#motion {font-size:8.5px;letter-spacing:.15em;gap:7px}
 }
 @media (max-height:600px) and (min-aspect-ratio:901/1000) {
@@ -285,7 +285,7 @@ body.locked:not(.playing) #motes {visibility:hidden}
   #gate-message {font-size:13px;line-height:1.25;padding-top:6px}
   .gate-bar,.gate-foot {padding-inline:max(24px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-right))}
   .gate-foot {padding-bottom:0}
-  .languages svg {display:none}
+
   .gate-bar,.gate-foot {background:linear-gradient(to bottom,#01060d55,transparent)}
   .gate-foot {background:linear-gradient(transparent,#01060d88)}
 }
@@ -313,3 +313,99 @@ body.locked:not(.playing) #motes {visibility:hidden}
 #portfolio-lock:hover {background:#324680}
 #portfolio-lock:focus-visible {outline:3px solid #3155c9;outline-offset:3px}
 @media (max-width:480px) {.protected-top .brand{font-size:1.05rem}#portfolio-lock{font-size:.85rem;padding:8px 11px}}
+
+/* The same compact toolbar is moved between the entrance and protected pages. */
+.reader-controls, .reader-controls .player, .reader-controls button, .language-picker {
+  display:inline-flex;align-items:center;gap:.58em;
+}
+.reader-controls {
+  font:600 clamp(14px,1.04vw,19px)/1.2 "Jakarta","Segoe UI","Microsoft YaHei",sans-serif;
+  color:inherit;gap:1.05em;flex:none;white-space:nowrap;
+}
+.reader-controls .player {gap:0;position:relative;padding-right:.64em}
+.reader-controls .player::after {
+  content:"";position:absolute;right:0;top:calc(50% - .67em);height:1.34em;
+  border-right:1px solid currentColor;opacity:.42;
+}
+.reader-controls button,.language-picker {
+  font:inherit;letter-spacing:.02em;cursor:pointer;color:inherit;min-height:44px;position:relative;
+  justify-content:center;background:transparent;border:none;padding:0;text-shadow:inherit;
+}
+.reader-controls svg {
+  width:1.32em;height:1.32em;stroke:currentColor;stroke-width:1.55;
+  stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none;
+}
+.reader-controls #music-next {min-width:2.45em}
+.reader-controls #music-next svg {width:1.08em;height:1.08em}
+.reader-controls .state-icon {width:.8em;height:.8em;stroke:none;fill:currentColor}
+.reader-controls button[data-playing=true] .start-audio,
+.reader-controls button:not([data-playing=true]) .pause-audio {display:none}
+.reader-controls button[data-playing=true] .state-icon {color:var(--ice,#147569)}
+.reader-controls .language-arrow {height:.58em;width:.72em}
+.reader-controls #language {
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;
+  font:500 16px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;
+}
+.reader-controls button:hover, .language-picker:hover {color:var(--ice,#147569)}
+.reader-controls button:focus-visible,.language-picker:focus-within {
+  outline:2px solid var(--ice,#146458);outline-offset:4px;border-radius:4px;
+}
+.gate-bar .reader-controls {text-shadow:0 1px 4px #01060d,0 1px 12px #01060d}
+.gate-bar .reader-controls svg {filter:drop-shadow(0 1px 4px #01060d)}
+.gate-bar {background:linear-gradient(180deg,#01060d75,transparent)}
+.gate-bar .signature {flex-shrink:0}
+.site-header .protected-top {flex-wrap:wrap;row-gap:6px}
+.site-header .protected-top .reader-controls {font-size:14px;margin-left:auto}
+.site-header .protected-top #portfolio-lock {margin-left:14px}
+#gate-guide:lang(de),#gate-guide:lang(es),#gate-guide:lang(fr) {
+  font-size:max(14px,4.4cqw);letter-spacing:.003em;
+}
+body:not(.locked) .inner {overflow-wrap:anywhere}
+body:not(.locked) :is(input,textarea) {min-width:0}
+body:not(.locked) .map-column-title {line-height:1.18}
+body:not(.locked) .map-label-text {hyphens:auto}
+@media(max-width:850px) {
+  #brand-name {font-size:10px;letter-spacing:.21em}
+  .reader-controls {font-size:14px;gap:.8em}
+}
+@media(max-width:720px) {
+  .gate-bar .reader-controls {font-size:13px}
+  .gate-bar .reader-controls #music-label {display:none}
+  .reader-controls #music-toggle {min-width:40px;gap:.42em}
+  .reader-controls #music-next {min-width:34px}
+  .reader-controls .player {padding-right:5px}
+  .site-header .protected-top .brand {width:100%}
+  .site-header .protected-top .reader-controls {margin-left:0}
+  .site-header .protected-top #portfolio-lock {margin-left:auto}
+  .site-header .protected-top {column-gap:4px}
+  .site-header .header-inner {padding-top:1rem}
+  .site-header nav {margin-top:.25rem;column-gap:1rem}
+}
+@media(max-width:500px) {
+  .gate-bar #brand-name {font-size:9px;letter-spacing:.14em;padding-left:10px}
+  .gate-bar .signature {gap:10px}
+  .site-header .reader-controls #music-label {display:none}
+  .site-header .protected-top .reader-controls {font-size:13px}
+  .site-header .protected-top #portfolio-lock {font-size:13px;padding:8px}
+  .gate-bar .reader-controls .language-picker>svg:first-child {display:none}
+}
+@media(max-width:405px) {
+  .gate-bar #brand-name {max-width:96px;line-height:1.48}
+  .assurance,#motion {font-size:8.6px;letter-spacing:.13em}
+}
+@media(max-width:350px) {
+  .gate-bar #brand-name {display:none}
+  .site-header .language-picker>svg:first-child {display:none}
+  .frequencies {display:none}
+}
+@media(max-height:740px) and (max-aspect-ratio:9/10) {
+  .locked .gate {margin-top:0}
+  #gate-guide:lang(de),#gate-guide:lang(es),#gate-guide:lang(fr) {font-size:14px}
+}
+@media(max-height:360px) and (min-aspect-ratio:901/1000) {
+  #gate-guide:lang(de),#gate-guide:lang(es),#gate-guide:lang(fr) {font-size:13px;line-height:1.2}
+  .locked .gate {margin-block:3px 22px}
+}
+@media (forced-colors:active){
+  .reader-controls button,.reader-controls select {color:ButtonText}
+}

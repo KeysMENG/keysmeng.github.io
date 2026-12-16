@@ -2,34 +2,52 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'sha256-A/NI93IjlVuD3uztZeizBVnMNTh7GFnWvLJpZFY1Ku0='; style-src 'self' 'sha256-ME8hmVo1ikLrtYEe6ia6uF0nu0gSBEJCphPiB/o1wOo='; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action https://formspree.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'sha256-MbuIhHcWnkPLBUapp1P2HSWz63Ree7h7O7aKZAGyoLE='; style-src 'self' 'sha256-ME8hmVo1ikLrtYEe6ia6uF0nu0gSBEJCphPiB/o1wOo='; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; form-action https://formspree.io">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <meta name="referrer" content="no-referrer">
 <title>Hu Meng · Private portfolio</title>
-<link rel="icon" type="image/webp" href="entry-f79ba6a96b821700/hm.webp">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="entry-f79ba6a96b821700/plus-jakarta-sans-latin.woff2">
-<link rel="stylesheet" href="gate-f79ba6a96b821700.css">
-<script src="gate-f79ba6a96b821700.js" defer></script>
+<link rel="icon" type="image/webp" href="entry-cd7c27da5967312d/hm.webp">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="entry-cd7c27da5967312d/plus-jakarta-sans-latin.woff2">
+<link rel="stylesheet" href="gate-cd7c27da5967312d.css">
+<script src="gate-cd7c27da5967312d.js" defer></script>
 </head>
 <body class="locked">
   <div class="scene" aria-hidden="true">
     <picture>
-      <source media="(max-aspect-ratio: 9/10)" srcset="entry-f79ba6a96b821700/helix-mobile.webp">
-      <img alt="" fetchpriority="high" width="1672" height="941" src="entry-f79ba6a96b821700/helix.webp">
+      <source media="(max-aspect-ratio: 9/10)" srcset="entry-cd7c27da5967312d/helix-mobile.webp">
+      <img alt="" fetchpriority="high" width="1672" height="941" src="entry-cd7c27da5967312d/helix.webp">
     </picture>
     <div id="motes"></div>
   </div>
   <header class="gate-bar">
     <div class="signature">
-      <img alt="" width="54" height="34" src="entry-f79ba6a96b821700/hm.webp">
+      <img alt="" width="54" height="34" src="entry-cd7c27da5967312d/hm.webp">
       <span id="brand-name">Private portfolio</span>
     </div>
-    <div class="languages" role="group" aria-label="Language">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><ellipse cx="12" cy="12" rx="4.8" ry="10.5"/><path d="M1.5 12h21"/></svg>
-      <button type="button" lang="en" aria-label="English" aria-pressed="true" id="lang-en">EN</button>
-      <span aria-hidden="true">/</span>
-      <button type="button" lang="zh-Hans" aria-label="简体中文" aria-pressed="false" id="lang-zh">中文</button>
+    <div class="reader-controls" id="reader-controls">
+      <div class="player">
+        <button id="music-toggle" type="button" aria-label="Play music" title="Play music">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5L20 3v12.5M9 9l11-2.5"/><ellipse cx="5.9" cy="18" rx="3.1" ry="2.55"/><ellipse cx="16.9" cy="15.5" rx="3.1" ry="2.55"/></svg>
+          <span id="music-label">Music</span>
+          <svg class="state-icon" viewBox="0 0 18 18" aria-hidden="true"><path class="start-audio" d="M4 2.5v13L15 9z"/><path class="pause-audio" d="M4 3h3.4v12H4zm6.6 0H14v12h-3.4z"/></svg>
+        </button>
+        <button id="music-next" type="button" aria-label="Next track" title="Next track">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 9 6-9 6zM16 4v12"/></svg>
+        </button>
+      </div>
+      <label class="language-picker">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><ellipse cx="12" cy="12" rx="4.8" ry="10.5"/><path d="M1.5 12h21"/></svg>
+        <span id="language-name" aria-hidden="true">English</span>
+        <svg viewBox="0 0 12 8" aria-hidden="true" class="language-arrow"><path d="m1 1.5 5 5 5-5"/></svg>
+        <select id="language" aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="es" lang="es">Español</option>
+          <option value="zh" lang="zh-Hans">中文</option>
+        </select>
+      </label>
     </div>
   </header>
   <main class="gate" aria-labelledby="gate-title">
