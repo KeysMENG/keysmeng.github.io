@@ -1,6 +1,6 @@
 # [Keys Tiger Hu MENG](https://keysmeng.github.io/portfolio/)
 
-I study biomaterials, microfluidics and tissue models. You can also find my work under Hu MENG and MENG Hu.
+I study biomaterials, microfluidics and tissue models. My publications also appear under the names Hu MENG and MENG Hu.
 
 [English](https://keysmeng.github.io/portfolio/) · [Deutsch](https://keysmeng.github.io/portfolio/de/) · [Français](https://keysmeng.github.io/portfolio/fr/) · [Español](https://keysmeng.github.io/portfolio/es/) · [中文](https://keysmeng.github.io/portfolio/zh/)
 
