@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://keysmeng.github.io/Snug/sitemap.xml

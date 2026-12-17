@@ -1,7 +1,8 @@
-# [Keys Tiger Hu MENG](https://keysmeng.github.io/portfolio/)
+# [Keys Tiger Hu MENG](https://keysmeng.github.io/Snug/)
 
 I study biomaterials, microfluidics and tissue models. My publications also appear under the names Hu MENG and MENG Hu.
 
-[English](https://keysmeng.github.io/portfolio/) · [Deutsch](https://keysmeng.github.io/portfolio/de/) · [Français](https://keysmeng.github.io/portfolio/fr/) · [Español](https://keysmeng.github.io/portfolio/es/) · [中文](https://keysmeng.github.io/portfolio/zh/)
+English · Deutsch · Français · Español · 中文
 
-The research overview is public. The full portfolio requires the reader password. Earlier public versions may still be available.
+The public profile introduces my research. The full portfolio requires a reader password.
+Earlier public versions may still be available.

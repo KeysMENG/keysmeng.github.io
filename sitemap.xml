@@ -1,43 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://keysmeng.github.io/portfolio/</loc><lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://keysmeng.github.io/portfolio/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://keysmeng.github.io/portfolio/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://keysmeng.github.io/portfolio/fr/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://keysmeng.github.io/portfolio/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://keysmeng.github.io/portfolio/zh/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://keysmeng.github.io/portfolio/"/>
-  </url>
-  <url><loc>https://keysmeng.github.io/portfolio/de/</loc><lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://keysmeng.github.io/portfolio/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://keysmeng.github.io/portfolio/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://keysmeng.github.io/portfolio/fr/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://keysmeng.github.io/portfolio/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://keysmeng.github.io/portfolio/zh/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://keysmeng.github.io/portfolio/"/>
-  </url>
-  <url><loc>https://keysmeng.github.io/portfolio/fr/</loc><lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://keysmeng.github.io/portfolio/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://keysmeng.github.io/portfolio/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://keysmeng.github.io/portfolio/fr/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://keysmeng.github.io/portfolio/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://keysmeng.github.io/portfolio/zh/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://keysmeng.github.io/portfolio/"/>
-  </url>
-  <url><loc>https://keysmeng.github.io/portfolio/es/</loc><lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://keysmeng.github.io/portfolio/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://keysmeng.github.io/portfolio/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://keysmeng.github.io/portfolio/fr/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://keysmeng.github.io/portfolio/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://keysmeng.github.io/portfolio/zh/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://keysmeng.github.io/portfolio/"/>
-  </url>
-  <url><loc>https://keysmeng.github.io/portfolio/zh/</loc><lastmod>2026-12-16</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://keysmeng.github.io/portfolio/"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://keysmeng.github.io/portfolio/de/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://keysmeng.github.io/portfolio/fr/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://keysmeng.github.io/portfolio/es/"/>
-    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://keysmeng.github.io/portfolio/zh/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://keysmeng.github.io/portfolio/"/>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://keysmeng.github.io/Snug/</loc><lastmod>2026-12-17</lastmod></url>
 </urlset>
