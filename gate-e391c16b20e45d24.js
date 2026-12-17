@@ -303,6 +303,167 @@
     $('research-map')?.refreshLabels?.();
     $('institutions')?.refreshLabels?.();
   }
+  // Independent of unlock, navigation and audio. Only a visible, locked entry
+  // can initiate a visit. No URL, form value, identifier or referrer is submitted.
+  const audienceView = (() => {
+    const host = $('audience');
+    if (!host || base.href !== 'https://keysmeng.github.io/portfolio/' || window.top !== window.self) return null;
+    const endpoint = 'https://jdqkitgmjnprmurubcro.supabase.co/rest/v1/rpc/';
+    const client = 'sb_publishable_BqWcV34Xu9cc2I6QJIJURQ_sL4Ryug2';
+    const labels = {
+      "en": [
+        "Portfolio visits",
+        "Countries and regions",
+        "Locations appear after five visits from the same country or region.",
+        "Counts by location round down to the nearest five.",
+        "How visits are counted",
+        "We estimate one visit per browser and network each day (UTC). Supabase processes the network address and browser information to identify repeat visits and estimate the country. The counter uses no tracking cookies and receives no passwords or private page details.",
+        "Close",
+        "Loading…",
+        "Count unavailable",
+        "View the total without counting this visit"
+      ],
+      "de": [
+        "Besuche im Portfolio",
+        "Länder und Regionen",
+        "Länder und Regionen erscheinen ab fünf Besuchen.",
+        "Die Werte je Standort sind auf das nächste Vielfache von fünf abgerundet.",
+        "Wie wir Besuche zählen",
+        "Pro Browser und Netzwerk zählen wir schätzungsweise einen Besuch am Tag (UTC). Supabase verarbeitet die IP-Adresse und Browserdaten, um wiederholte Besuche zu erkennen und das Land zu schätzen. Der Zähler verwendet keine Tracking-Cookies und erhält weder Passwörter noch Angaben zu privaten Seiten.",
+        "Schließen",
+        "Wird geladen…",
+        "Anzahl nicht verfügbar",
+        "Gesamtzahl anzeigen, ohne diesen Besuch zu zählen"
+      ],
+      "fr": [
+        "Visites du portfolio",
+        "Pays et régions",
+        "Les pays et régions apparaissent à partir de cinq visites.",
+        "Les chiffres par lieu sont arrondis au multiple de cinq inférieur.",
+        "Comment les visites sont comptées",
+        "Nous estimons une visite par navigateur et par réseau chaque jour (UTC). Supabase traite l’adresse IP et les données du navigateur pour repérer les visites répétées et estimer le pays. Le compteur n’utilise aucun cookie de suivi et ne reçoit ni mot de passe ni information sur les pages privées.",
+        "Fermer",
+        "Chargement…",
+        "Nombre indisponible",
+        "Voir le total sans compter cette visite"
+      ],
+      "es": [
+        "Visitas al portafolio",
+        "Países y regiones",
+        "Cada país o región aparece a partir de cinco visitas.",
+        "Las cifras por ubicación se redondean hacia abajo a múltiplos de cinco.",
+        "Cómo contamos las visitas",
+        "Estimamos una visita por navegador y red al día (UTC). Supabase procesa la dirección IP y los datos del navegador para detectar visitas repetidas y estimar el país. El contador no usa cookies de seguimiento ni recibe contraseñas o datos de páginas privadas.",
+        "Cerrar",
+        "Cargando…",
+        "Recuento no disponible",
+        "Ver el total sin contar esta visita"
+      ],
+      "zh": [
+        "作品集访问量",
+        "国家和地区",
+        "同一国家或地区累计达到 5 次访问后才会显示。",
+        "各地访问量按 5 次为一组向下取整。",
+        "访问量如何统计",
+        "同一网络和浏览器每天（UTC）估算为一次访问。Supabase 处理网络地址和浏览器信息，用于识别重复访问并估算所在国家或地区。计数器不使用跟踪 Cookie，也不会接收密码或私密页面信息。",
+        "关闭",
+        "正在加载…",
+        "暂时无法获取访问量",
+        "仅查看总数，不计入本次访问"
+      ]
+    };
+    const trigger = host.querySelector('summary');
+    const box = $('audience-panel'), info = $('audience-help'), exit = $('audience-close');
+    const total = $('audience-count'), stat = $('audience-stat'), list = $('audience-list');
+    const muted = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+    let state = muted ? 'private' : 'loading', report = null, started = false, disposed = false;
+    const controller = new AbortController(), opts = {signal:controller.signal};
+    const canShow = () => !disposed && host.isConnected && !opened && document.body.classList.contains('locked');
+    function draw() {
+      if (!canShow()) return;
+      const [title,places,empty,bands,why,policy,close,pending,unavailable,privateNotice] = labels[language];
+      const locale = document.documentElement.lang;
+      const n = new Intl.NumberFormat(locale);
+      $('audience-heading').textContent=title;
+      $('audience-place').textContent=places;
+      exit.setAttribute('aria-label',close);
+      info.querySelector('span').textContent=why;
+      info.querySelector('p').textContent=policy;
+      $('audience-geography').hidden=!report;
+      const text=report?n.format(report.total):state==='private'?privateNotice:state==='loading'?pending:unavailable;
+      trigger.setAttribute('aria-label',title+' · '+text);
+      trigger.title=title+' · '+text;
+      total.textContent=report ? (report.total>=10000 ?
+        new Intl.NumberFormat(locale,{notation:'compact',maximumFractionDigits:1}).format(report.total) : text) : '–';
+      if (!report) {stat.textContent=text;return}
+      const digits=document.createElement('strong');
+      digits.textContent=text;
+      stat.replaceChildren(digits);
+      let names;
+      try {names=new Intl.DisplayNames([locale],{type:'region',fallback:'none'})} catch {}
+      const rows=[];
+      for (const [code,visits] of report.countries) {
+        const row=document.createElement('li'),caption=document.createElement('span');
+        const location=document.createElement('b'),value=document.createElement('em'),bar=document.createElement('i');
+        location.textContent=names?.of(code)||code;
+        value.textContent=n.format(visits)+'+';
+        caption.append(location,value);
+        bar.setAttribute('aria-hidden','true');
+        bar.style.setProperty('--share',String(100*visits/report.countries[0][1])+'%');
+        row.append(caption,bar);
+        rows.push(row);
+      }
+      list.replaceChildren(...rows);
+      $('audience-rule').textContent=rows.length?bands:empty;
+    }
+    function validate(value){
+      if(!Number.isSafeInteger(value?.total)||value.total<0||!Array.isArray(value.countries)||value.countries.length>250) throw Error();
+      const seen=new Set();
+      let remaining=value.total,last=remaining;
+      for(const row of value.countries){
+        if(!Array.isArray(row)||row.length!==2)throw Error();
+        const [code,v]=row;
+        if(typeof code!=='string'||!/^[A-Z]{2}$/.test(code)||seen.has(code)||!Number.isSafeInteger(v)||v<5||v%5||v>last||v>remaining) throw Error();
+        seen.add(code); remaining-=v; last=v;
+      }
+      return value;
+    }
+    async function load(readOnly) {
+      if(started || !canShow() || document.visibilityState!=='visible')return;
+      started=true;state='loading';draw();
+      const request=new AbortController();
+      const timer=setTimeout(()=>request.abort(),7200);
+      controller.signal.addEventListener('abort',()=>request.abort(),{once:true});
+      try{
+        const res=await fetch(endpoint+(readOnly?'portfolio_summary':'portfolio_visit'),{
+          method:'POST',headers:{apikey:client,'Content-Type':'application/json'},body:'{}',mode:'cors',
+          referrerPolicy:'no-referrer',credentials:'omit',redirect:'error',cache:'no-store',
+          priority:'low',signal:request.signal
+        });
+        if(!res.ok||!res.headers.get('Content-Type')?.includes('application/json'))throw Error();
+        const raw=await res.text();
+        if(raw.length>8192)throw Error();
+        report=validate(JSON.parse(raw));
+        state='ready';
+      }catch{state='unavailable'}
+      finally{clearTimeout(timer);draw()}
+    }
+    function collapse(){host.open=false;trigger.focus({preventScroll:true})}
+    host.addEventListener('toggle',()=>{
+      if(host.open){if(muted)load(true)}
+      else {info.open=false;box.scrollTop=0}
+    },opts);
+    exit.addEventListener('click',collapse,opts);
+    document.addEventListener('pointerdown',e=>{if(host.open&&!host.contains(e.target))host.open=false},opts);
+    document.addEventListener('focusin',e=>{if(host.open&&!host.contains(e.target))host.open=false},opts);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&host.open){e.preventDefault();collapse()}},opts);
+    const start=()=>{if(!muted)load(false)};
+    document.addEventListener('visibilitychange',start,opts);
+    function release(){disposed=true;controller.abort();report=null}
+    window.addEventListener('pagehide',release,{once:true,signal:controller.signal});
+    host.hidden=false;
+    return {draw,start,release};
+  })();
   const publication = {"en":{"profile":"Research profile","biomaterials":"Biomaterials","microfluidics":"Microfluidics","tissues":"Tissue models","back":"Back to sign in","title":"Keys Tiger Hu MENG | Biomaterials, Microfluidics & Tissue Models","description":"Keys Tiger Hu MENG studies biomaterials, microfluidics and tissue models. Publications also appear under Hu MENG and MENG Hu.","brand":"Research portfolio","guide":"I study biomaterials, microfluidics and tissue models.","password":"Password","reveal":"Show password","open":"Unlock portfolio","music":"Music","listen":"Play music","next":"Next track","languages":"Language","shield":"AES-256 encrypted","motion":"Motion","move":"Background motion","nojs":"Enable JavaScript to unlock this portfolio.","aliases":"My publications also appear under the names Hu MENG and MENG Hu.","alt":"A silhouette with a luminous DNA helix","access":"Enter the password shared with you to unlock the portfolio.","locale":"en_US"},"de":{"profile":"Forschungsprofil","biomaterials":"Biomaterialien","microfluidics":"Mikrofluidik","tissues":"Gewebemodelle","back":"Zurück zur Anmeldung","title":"Keys Tiger Hu MENG | Biomaterialien, Mikrofluidik und Gewebemodelle","description":"Keys Tiger Hu MENG erforscht Biomaterialien, Mikrofluidik und Gewebemodelle. Arbeiten erscheinen auch unter Hu MENG und MENG Hu.","brand":"Forschungsportfolio","guide":"Ich erforsche Biomaterialien, Mikrofluidik und Gewebemodelle.","password":"Passwort","reveal":"Passwort anzeigen","open":"Portfolio öffnen","music":"Musik","listen":"Musik abspielen","next":"Nächstes Stück","languages":"Sprache","shield":"AES-256-verschlüsselt","motion":"Animation","move":"Hintergrundanimation","nojs":"Zum Öffnen des Portfolios JavaScript aktivieren.","aliases":"Meine Publikationen sind auch unter Hu MENG und MENG Hu zu finden.","alt":"Silhouette mit leuchtender DNA-Helix","access":"Geben Sie das erhaltene Passwort ein, um das Portfolio zu öffnen.","locale":"de_DE"},"fr":{"profile":"Profil de recherche","biomaterials":"Biomatériaux","microfluidics":"Microfluidique","tissues":"Modèles tissulaires","back":"Retour à la connexion","title":"Keys Tiger Hu MENG | Biomatériaux, microfluidique et modèles tissulaires","description":"Keys Tiger Hu MENG étudie les biomatériaux, la microfluidique et les modèles tissulaires. Ses travaux sont aussi publiés sous les noms Hu MENG et MENG Hu.","brand":"Portfolio de recherche","guide":"Mes recherches portent sur les biomatériaux, la microfluidique et les modèles tissulaires.","password":"Mot de passe","reveal":"Afficher le mot de passe","open":"Ouvrir le portfolio","music":"Musique","listen":"Lire la musique","next":"Morceau suivant","languages":"Langue","shield":"Chiffrement AES-256","motion":"Animation","move":"Animation de fond","nojs":"Activez JavaScript pour ouvrir ce portfolio.","aliases":"Mes travaux sont également publiés sous les noms Hu MENG et MENG Hu.","alt":"Silhouette devant une hélice d’ADN lumineuse","access":"Saisissez le mot de passe reçu pour ouvrir le portfolio.","locale":"fr_FR"},"es":{"profile":"Perfil de investigación","biomaterials":"Biomateriales","microfluidics":"Microfluídica","tissues":"Modelos de tejidos","back":"Volver al acceso","title":"Keys Tiger Hu MENG | Biomateriales, microfluídica y modelos de tejidos","description":"Keys Tiger Hu MENG investiga biomateriales, microfluídica y modelos de tejidos. Sus publicaciones también figuran bajo los nombres Hu MENG y MENG Hu.","brand":"Portafolio de investigación","guide":"Investigo biomateriales, microfluídica y modelos de tejidos.","password":"Contraseña","reveal":"Mostrar contraseña","open":"Abrir portafolio","music":"Música","listen":"Reproducir música","next":"Siguiente pista","languages":"Idioma","shield":"Cifrado AES-256","motion":"Animación","move":"Animación de fondo","nojs":"Active JavaScript para abrir el portafolio.","aliases":"Mis publicaciones también figuran bajo los nombres Hu MENG y MENG Hu.","alt":"Silueta junto a una hélice de ADN luminosa","access":"Introduzca la contraseña que ha recibido para abrir el portafolio.","locale":"es_ES"},"zh":{"profile":"研究概览","biomaterials":"生物材料","microfluidics":"微流控","tissues":"组织模型","back":"返回登录","title":"Keys Tiger Hu MENG | 生物材料、微流控与组织模型","description":"Keys Tiger Hu MENG 研究生物材料、微流控与组织模型。相关论文也以 Hu MENG 或 MENG Hu 署名。","brand":"研究作品集","guide":"我研究生物材料、微流控与组织模型。","password":"密码","reveal":"显示密码","open":"解锁作品集","music":"音乐","listen":"播放音乐","next":"下一首","languages":"语言","shield":"AES-256 加密","motion":"动效","move":"背景动效","nojs":"请启用 JavaScript 以解锁作品集。","aliases":"我的论文也以 Hu MENG 或 MENG Hu 署名。","alt":"人物剪影与发光的 DNA 双螺旋","access":"请输入收到的密码以解锁作品集。","locale":"zh_CN"}};
   function translateSummary(){
     const copy=publication[language];
@@ -357,6 +518,7 @@
     if (opened) {localizePage(); return;}
     document.title = publication[language].title;
     translateSummary();
+    audienceView?.draw();
     syncSummaryAddress();
     document.querySelector('.overview-foot nav').setAttribute('aria-label',text.languages);
     $('brand-name').textContent = publication[language].brand;
@@ -630,6 +792,7 @@
       loading = false;
       const content = await unlock(binary,secret);
       secret = '';
+      audienceView?.release();
       opened = content;
       if (!muted && player.paused && !pending) playMusic();
       field.replaceChildren();
@@ -658,4 +821,5 @@
   }
   say('');
   submit.disabled = false;
+  audienceView?.start();
 })();
