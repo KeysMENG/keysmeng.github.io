@@ -96,11 +96,6 @@
   const hide = () => { pass.type = 'password'; updateEye(); };
   const motion = $('motion'), controls = $('reader-controls'), picker = $('language');
   const musicButton = $('music-toggle'), skipButton = $('music-next');
-  // Restore an old bookmark without leaving its path in the address bar.
-  const legacy = new URLSearchParams(location.hash.slice(1));
-  const startLanguage = legacy.get('lang');
-  const startPage = legacy.get('read');
-  const startSection = location.hash === '#overview' ? 'overview' : '';
   // Keep reader paths in memory only. A history entry carries an opaque number.
   const views = new Map();
   let sequence = 0, view = 0;
@@ -471,15 +466,9 @@
     host.hidden=false;
     return {draw,start,release};
   })();
-  const publication = {"en":{"profile":"Research profile","biomaterials":"Biomaterials","microfluidics":"Microfluidics","tissues":"Tissue models","back":"Back to sign in","title":"Keys Tiger Hu MENG | Biomaterials, Microfluidics & Tissue Models","description":"Keys Tiger Hu MENG studies biomaterials, microfluidics and tissue models. Publications also appear under Hu MENG and MENG Hu.","brand":"Research portfolio","guide":"I study biomaterials, microfluidics and tissue models.","password":"Password","reveal":"Show password","open":"Unlock portfolio","music":"Music","listen":"Play music","next":"Next track","languages":"Language","shield":"AES-256 encrypted","motion":"Motion","move":"Background motion","nojs":"Enable JavaScript to unlock this portfolio.","aliases":"My publications also appear under the names Hu MENG and MENG Hu.","alt":"A silhouette with a luminous DNA helix","access":"Enter the password shared with you to unlock the portfolio.","locale":"en_US"},"de":{"profile":"Forschungsprofil","biomaterials":"Biomaterialien","microfluidics":"Mikrofluidik","tissues":"Gewebemodelle","back":"Zurück zur Anmeldung","title":"Keys Tiger Hu MENG | Biomaterialien, Mikrofluidik und Gewebemodelle","description":"Keys Tiger Hu MENG erforscht Biomaterialien, Mikrofluidik und Gewebemodelle. Arbeiten erscheinen auch unter Hu MENG und MENG Hu.","brand":"Forschungsportfolio","guide":"Ich erforsche Biomaterialien, Mikrofluidik und Gewebemodelle.","password":"Passwort","reveal":"Passwort anzeigen","open":"Portfolio öffnen","music":"Musik","listen":"Musik abspielen","next":"Nächstes Stück","languages":"Sprache","shield":"AES-256-verschlüsselt","motion":"Animation","move":"Hintergrundanimation","nojs":"Zum Öffnen des Portfolios JavaScript aktivieren.","aliases":"Meine Publikationen sind auch unter Hu MENG und MENG Hu zu finden.","alt":"Silhouette mit leuchtender DNA-Helix","access":"Geben Sie das erhaltene Passwort ein, um das Portfolio zu öffnen.","locale":"de_DE"},"fr":{"profile":"Profil de recherche","biomaterials":"Biomatériaux","microfluidics":"Microfluidique","tissues":"Modèles tissulaires","back":"Retour à la connexion","title":"Keys Tiger Hu MENG | Biomatériaux, microfluidique et modèles tissulaires","description":"Keys Tiger Hu MENG étudie les biomatériaux, la microfluidique et les modèles tissulaires. Ses travaux sont aussi publiés sous les noms Hu MENG et MENG Hu.","brand":"Portfolio de recherche","guide":"Mes recherches portent sur les biomatériaux, la microfluidique et les modèles tissulaires.","password":"Mot de passe","reveal":"Afficher le mot de passe","open":"Ouvrir le portfolio","music":"Musique","listen":"Lire la musique","next":"Morceau suivant","languages":"Langue","shield":"Chiffrement AES-256","motion":"Animation","move":"Animation de fond","nojs":"Activez JavaScript pour ouvrir ce portfolio.","aliases":"Mes travaux sont également publiés sous les noms Hu MENG et MENG Hu.","alt":"Silhouette devant une hélice d’ADN lumineuse","access":"Saisissez le mot de passe reçu pour ouvrir le portfolio.","locale":"fr_FR"},"es":{"profile":"Perfil de investigación","biomaterials":"Biomateriales","microfluidics":"Microfluídica","tissues":"Modelos de tejidos","back":"Volver al acceso","title":"Keys Tiger Hu MENG | Biomateriales, microfluídica y modelos de tejidos","description":"Keys Tiger Hu MENG investiga biomateriales, microfluídica y modelos de tejidos. Sus publicaciones también figuran bajo los nombres Hu MENG y MENG Hu.","brand":"Portafolio de investigación","guide":"Investigo biomateriales, microfluídica y modelos de tejidos.","password":"Contraseña","reveal":"Mostrar contraseña","open":"Abrir portafolio","music":"Música","listen":"Reproducir música","next":"Siguiente pista","languages":"Idioma","shield":"Cifrado AES-256","motion":"Animación","move":"Animación de fondo","nojs":"Active JavaScript para abrir el portafolio.","aliases":"Mis publicaciones también figuran bajo los nombres Hu MENG y MENG Hu.","alt":"Silueta junto a una hélice de ADN luminosa","access":"Introduzca la contraseña que ha recibido para abrir el portafolio.","locale":"es_ES"},"zh":{"profile":"研究概览","biomaterials":"生物材料","microfluidics":"微流控","tissues":"组织模型","back":"返回登录","title":"Keys Tiger Hu MENG | 生物材料、微流控与组织模型","description":"Keys Tiger Hu MENG 研究生物材料、微流控与组织模型。相关论文也以 Hu MENG 或 MENG Hu 署名。","brand":"研究作品集","guide":"我研究生物材料、微流控与组织模型。","password":"密码","reveal":"显示密码","open":"解锁作品集","music":"音乐","listen":"播放音乐","next":"下一首","languages":"语言","shield":"AES-256 加密","motion":"动效","move":"背景动效","nojs":"请启用 JavaScript 以解锁作品集。","aliases":"我的论文也以 Hu MENG 或 MENG Hu 署名。","alt":"人物剪影与发光的 DNA 双螺旋","access":"请输入收到的密码以解锁作品集。","locale":"zh_CN"}};
-  function translateSummary(){
+  const publication = {"en":{"biomaterials":"Biomaterials","microfluidics":"Microfluidics","tissues":"Tissue models","title":"Keys Tiger Hu MENG | Biomaterials, Microfluidics & Tissue Models","description":"Keys Tiger Hu MENG studies biomaterials, microfluidics and tissue models.","brand":"Private portfolio","guide":"Enter the password shared with you.","password":"Password","reveal":"Show password","open":"Unlock portfolio","music":"Music","listen":"Play music","next":"Next track","languages":"Language","shield":"AES-256 encrypted","motion":"Motion","move":"Background motion","nojs":"Enable JavaScript to unlock this portfolio.","alt":"A silhouette with a luminous DNA helix","locale":"en_US"},"de":{"biomaterials":"Biomaterialien","microfluidics":"Mikrofluidik","tissues":"Gewebemodelle","title":"Keys Tiger Hu MENG | Biomaterialien, Mikrofluidik und Gewebemodelle","description":"Keys Tiger Hu MENG erforscht Biomaterialien, Mikrofluidik und Gewebemodelle.","brand":"Privates Portfolio","guide":"Geben Sie das erhaltene Passwort ein.","password":"Passwort","reveal":"Passwort anzeigen","open":"Portfolio öffnen","music":"Musik","listen":"Musik abspielen","next":"Nächstes Stück","languages":"Sprache","shield":"AES-256-verschlüsselt","motion":"Animation","move":"Hintergrundanimation","nojs":"Zum Öffnen des Portfolios JavaScript aktivieren.","alt":"Silhouette mit leuchtender DNA-Helix","locale":"de_DE"},"fr":{"biomaterials":"Biomatériaux","microfluidics":"Microfluidique","tissues":"Modèles tissulaires","title":"Keys Tiger Hu MENG | Biomatériaux, microfluidique et modèles tissulaires","description":"Keys Tiger Hu MENG étudie les biomatériaux, la microfluidique et les modèles tissulaires.","brand":"Portfolio privé","guide":"Saisissez le mot de passe reçu.","password":"Mot de passe","reveal":"Afficher le mot de passe","open":"Ouvrir le portfolio","music":"Musique","listen":"Lire la musique","next":"Morceau suivant","languages":"Langue","shield":"Chiffrement AES-256","motion":"Animation","move":"Animation de fond","nojs":"Activez JavaScript pour ouvrir ce portfolio.","alt":"Silhouette devant une hélice d’ADN lumineuse","locale":"fr_FR"},"es":{"biomaterials":"Biomateriales","microfluidics":"Microfluídica","tissues":"Modelos de tejidos","title":"Keys Tiger Hu MENG | Biomateriales, microfluídica y modelos de tejidos","description":"Keys Tiger Hu MENG investiga biomateriales, microfluídica y modelos de tejidos.","brand":"Portafolio privado","guide":"Introduzca la contraseña que recibió.","password":"Contraseña","reveal":"Mostrar contraseña","open":"Abrir portafolio","music":"Música","listen":"Reproducir música","next":"Siguiente pista","languages":"Idioma","shield":"Cifrado AES-256","motion":"Animación","move":"Animación de fondo","nojs":"Active JavaScript para abrir el portafolio.","alt":"Silueta junto a una hélice de ADN luminosa","locale":"es_ES"},"zh":{"biomaterials":"生物材料","microfluidics":"微流控","tissues":"组织模型","title":"Keys Tiger Hu MENG | 生物材料、微流控与组织模型","description":"Keys Tiger Hu MENG 研究生物材料、微流控与组织模型。","brand":"私人作品集","guide":"请输入收到的访问密码。","password":"密码","reveal":"显示密码","open":"解锁作品集","music":"音乐","listen":"播放音乐","next":"下一首","languages":"语言","shield":"AES-256 加密","motion":"动效","move":"背景动效","nojs":"请启用 JavaScript 以解锁作品集。","alt":"人物剪影与发光的 DNA 双螺旋","locale":"zh_CN"}};
+  function translateMetadata(){
     const copy=publication[language];
-    for (const label of document.querySelectorAll('[data-public]')) {
-      label.textContent=copy[label.dataset.public];
-    }
-    for (const button of document.querySelectorAll('.overview-foot [data-lang]')) {
-      button.setAttribute('aria-pressed',String(button.dataset.lang===language));
-    }
     const fields = {
       'description':copy.description,'og:title':copy.title,'og:description':copy.description,
       'og:locale':copy.locale,'og:image:alt':copy.alt,'twitter:title':copy.title,
@@ -505,9 +494,8 @@
     drawPlayer();
     if (opened) {localizePage(); return;}
     document.title = publication[language].title;
-    translateSummary();
+    translateMetadata();
     audienceView?.draw();
-    document.querySelector('.overview-foot nav').setAttribute('aria-label',text.languages);
     $('brand-name').textContent = publication[language].brand;
     $('gate-guide').textContent = publication[language].guide;
     $('password-label').textContent = text.password;
@@ -521,25 +509,8 @@
     say(feedback);
   };
   picker.addEventListener('change',()=>{setLanguage(picker.value);remember();});
-  document.querySelector('.overview-foot nav').addEventListener('click', e => {
-    const button=e.target.closest('button[data-lang]');
-    if (!button) return;
-    setLanguage(button.dataset.lang);
-    remember();
-  });
-  for (const link of document.querySelectorAll('.profile-jump,.overview-foot > a')) {
-    link.addEventListener('click', e => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault();
-      const destination = $(link.hash.slice(1));
-      destination.scrollIntoView();
-      if (destination.id==='overview') destination.focus({preventScroll:true});
-      else $('pass').focus({preventScroll:true});
-    });
-  }
-  setLanguage(Object.hasOwn(strings,startLanguage) ? startLanguage : history.state?.lang || picker.value);
+  setLanguage(history.state?.lang || picker.value);
   remember();
-  if (startSection) $(startSection).scrollIntoView();
   playMusic();
   motion.addEventListener('click', () => setMotion(motion.getAttribute('aria-pressed') !== 'true'));
   reduced.addEventListener('change', e => setMotion(!e.matches));
@@ -609,10 +580,25 @@
   function resolvePage(url) {
     if (!opened || url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return null;
     let relative = url.pathname.slice(base.pathname.length);
-    if (relative === '' || /^(?:de|es|fr|zh)\/(?:index\.html)?$/.test(relative)) relative = 'index.html';
+    if (!relative) return 'index.html';
     if (Object.hasOwn(opened.pages,relative)) return relative;
     const alias = relative.replace(/\/(?:index\.html)?$/,'');
     return Object.hasOwn(opened.aliases,alias) ? opened.aliases[alias] : null;
+  }
+
+  // Private destinations are valid only in this unlocked tab. A copied link
+  // or a new tab must use the public address and ask for the password again.
+  const readerLinks = new WeakMap();
+  function prepareNavigation(fragment) {
+    for (const a of fragment.querySelectorAll('a[href]:not([download])')) {
+      const raw = a.getAttribute('href');
+      if (raw.startsWith('#')) continue;
+      const url = new URL(raw,base);
+      const route = resolvePage(url);
+      if (!route) continue;
+      readerLinks.set(a,{route,hash:url.hash});
+      a.href = base.href;
+    }
   }
 
   function position(url) {
@@ -653,6 +639,7 @@
       const current = opened.pages[route];
       const template = document.createElement('template');
       template.innerHTML = current.body;
+      prepareNavigation(template.content);
       document.body.replaceChildren(template.content);
       document.body.removeAttribute('class');
       document.title = current.title;
@@ -743,8 +730,9 @@
     if (!opened || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a[href]');
     if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
-    const url = new URL(a.href,base);
-    const route=a.getAttribute('href').startsWith('#') ? displayed : resolvePage(url);
+    const dest = readerLinks.get(a);
+    const url = dest || new URL(a.href,base);
+    const route = dest?.route || (a.getAttribute('href').startsWith('#') ? displayed : resolvePage(url));
     if (!route) return;
     e.preventDefault();
     navigate(route,url.hash);
@@ -803,7 +791,7 @@
       style.id = 'protected-styles';
       style.textContent = opened.style;
       document.head.appendChild(style);
-      navigate(Object.hasOwn(opened.pages,startPage) ? startPage : 'index.html','',true);
+      navigate('index.html','',true);
     } catch {
       if (opened) { close(); return; }
       pass.disabled = false;
