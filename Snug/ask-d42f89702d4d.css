@@ -1,0 +1,44 @@
+/* Public research chat is a separate link, outside the protected form. */
+#ask-hu-meng {
+  display:flex;
+  align-items:center;
+  gap:clamp(8px,2.6cqw,18px);
+  width:100%;
+  min-height:clamp(48px,11.7cqw,76px);
+  margin-top:clamp(18px,5.6cqw,35px);
+  padding:8px 3.6cqw;
+  border:1px solid #58e2cf9e;
+  border-radius:clamp(8px,2cqw,14px);
+  color:var(--ice,#62f6e0);
+  background:linear-gradient(105deg,#103237f0,#081b27ed);
+  text-decoration:none;
+  font-weight:690;
+  font-size:clamp(14px,4cqw,25px);
+  line-height:1.35;
+}
+#ask-hu-meng svg {
+  flex:none;
+  width:clamp(22px,6cqw,36px);
+  stroke:currentColor;
+  stroke-width:1.65;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none;
+}
+#ask-hu-meng .ask-go {width:clamp(15px,4.2cqw,25px)}
+#ask-note {margin-left:auto;color:#d0e4ea;font-size:clamp(11px,2.98cqw,18px);font-weight:530}
+#ask-hu-meng:hover {background:#10363e;border-color:var(--ice,#62f6e0)}
+#ask-hu-meng:focus-visible {outline:3px solid #fff;outline-offset:4px}
+#ask-hu-meng + #unlock {margin-top:clamp(16px,4.5cqw,26px)}
+@media(max-aspect-ratio:9/10), (max-height:520px) {
+  #ask-hu-meng {margin-top:14px;min-height:46px}
+  #ask-hu-meng + #unlock {margin-top:14px}
+}
+@media(max-width:375px),(max-height:500px) {
+  #ask-hu-meng {gap:7px;min-height:44px;margin-top:11px;padding:6px 3cqw;font-size:14px}
+  #ask-hu-meng + #unlock {margin-top:11px}
+  #ask-note {font-size:11px}
+}
+@container (max-width:334px) {
+  #ask-hu-meng .ask-go {display:none}
+}
