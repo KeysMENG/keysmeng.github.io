@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'sha256-GFHs1oywtJK7aZ3u2RJPoNcrUL6tNc7AZKRgNJiw3AU=' 'sha256-KjerZEFMphClBv1eQPphItyhOpinB5g21n8imK7xSQM='; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'self'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'sha256-GFHs1oywtJK7aZ3u2RJPoNcrUL6tNc7AZKRgNJiw3AU=' 'sha256-bvHw0VooYcAms1+n0WJbQ414AV4fIppi5OLlKLgdoDI='; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'self'; connect-src 'none'">
 <script>if (window.top === window) {
   const lang = location.hash === '#zh' ? 'zh' : 'en';
   location.replace('../#ask-' + lang);
@@ -2480,7 +2480,10 @@ function mount(data){
   window.addEventListener('resize',size);
   window.visualViewport?.addEventListener('resize',size);
   if (location.hash === '#zh') lang=1;
-  open();
+  // The parent may preload us while the guest is typing a password.
+  // Wait until the frame has focus before opening its modal dialog.
+  if (document.hasFocus()) open();
+  else window.addEventListener('focus', open, {once:true});
   notify('ready');
 }
 if (window.top !== window) try{
